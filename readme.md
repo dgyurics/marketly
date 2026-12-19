@@ -27,6 +27,7 @@ A self-hosted e-commerce framework designed for local businesses and community c
 * Product variants (size, color, material, etc.)
 * Geographic access control via Nginx and GeoIP2
 * Product full-text search
+* Append-only ledger for auditable order and payment history
 
 ## Local Development
 
