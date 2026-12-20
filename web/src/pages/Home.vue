@@ -1,5 +1,6 @@
 <template>
   <div class="home">
+    <ThemeEffects effect="christmas" />
     <section class="hero-wrapper">
       <div class="hero">
         <div class="hero-inner">
@@ -47,6 +48,7 @@ import { ref, onMounted } from 'vue'
 
 import IntersectionTrigger from '@/components/IntersectionTrigger.vue'
 import ProductTile from '@/components/ProductTile.vue'
+import ThemeEffects from '@/components/ThemeEffects.vue'
 import { getProducts } from '@/services/api'
 import type { Product, ProductFilters } from '@/types'
 
