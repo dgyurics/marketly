@@ -53,6 +53,45 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-background: #151716;
+    --accent-color: #e65b50;
+    --accent-hover-color: #f06c60;
+    --accent-text-color: #ff998f;
+    --accent-background: #402522;
+    --on-accent-color: #fff;
+    --surface-background: #202321;
+    --text-color: #f1f1ea;
+    --muted-text-color: #b4b8b1;
+    --subtle-text-color: #92988e;
+    --subtle-background: #282a26;
+    --image-background: #30322e;
+    --border-color: #3d403a;
+    --subtle-border-color: #33362f;
+    --highlight-background: #3c3524;
+    --highlight-border-color: #675837;
+    --highlight-text-color: #e9d19b;
+    --highlight-icon-color: #d9bd7d;
+    --disabled-background: #343632;
+    --disabled-text-color: #989b95;
+    --error-color: #ff938b;
+    --error-background: #3a2423;
+    --error-border-color: #75403c;
+    --success-color: #a8d7aa;
+    --success-background: #243529;
+    --success-border-color: #3d5e44;
+    --hero-orbit-background: #423a27;
+    --decoration-background: #2d382b;
+    --decoration-text-color: #c1d4b8;
+    --tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --tile-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --input-border-color: #484a43;
+
+    color-scheme: dark;
+  }
+}
+
 /* Reset default styles */
 * {
   margin: 0;
