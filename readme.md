@@ -16,6 +16,7 @@ A self-hosted e-commerce framework designed for local businesses and community c
 | Image processing | ✅ | imgproxy |
 | In-app notifications | ✅ | Status updates on orders & offers |
 | Payment processing | ✅ | Pay on delivery, Stripe optional |
+| Privacy | ✅ | No customer data sold to brokers |
 | Email delivery | ❌ | External SMTP (3rd party) |
 
 <br>
