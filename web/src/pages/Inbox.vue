@@ -2,18 +2,18 @@
   <div class="inbox-container">
     <header class="inbox-heading">
       <div>
-        <h1>Inbox</h1>
-        <p>Messages and order updates, all in one place.</p>
+        <h1>Notifications</h1>
+        <p>Order and offer updates, all in one place.</p>
       </div>
       <EnvelopeIcon class="inbox-heading-icon" />
     </header>
 
     <div class="conversation-list">
-      <div v-if="loading" class="inbox-state" role="status">Loading conversations...</div>
+      <div v-if="loading" class="inbox-state" role="status">Loading notifications...</div>
       <div v-else-if="conversations.length === 0 && !errorMessage" class="inbox-state">
         <EnvelopeIcon class="empty-icon" />
         <h2>You're all caught up</h2>
-        <p>Your messages and order updates will appear here.</p>
+        <p>Your notifications will appear here.</p>
       </div>
       <ul v-else class="conversation-rows">
         <li
@@ -36,7 +36,7 @@
             type="button"
             :tabindex="0"
             class="delete-btn"
-            title="Delete conversation"
+            title="Delete notification"
             @click="removeConversation(conversation.id)"
           >
             <TrashIcon class="delete-icon" />
@@ -69,11 +69,11 @@ const loadConversations = async () => {
   } catch (error: unknown) {
     const status = (error as { response?: { status?: number } })?.response?.status
     if (status === 401) {
-      errorMessage.value = 'Log in to view your inbox'
+      errorMessage.value = 'Log in to view your notifications'
     } else if (status === 403) {
       errorMessage.value = 'Access denied'
     } else {
-      errorMessage.value = 'Failed to load conversations'
+      errorMessage.value = 'Failed to load notifications'
     }
   } finally {
     loading.value = false
@@ -84,7 +84,7 @@ const removeConversation = async (id: string) => {
   try {
     await inboxStore.removeConversation(id)
   } catch {
-    errorMessage.value = 'Failed to delete conversation'
+    errorMessage.value = 'Failed to delete notification'
   }
 }
 

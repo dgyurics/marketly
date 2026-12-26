@@ -1,17 +1,17 @@
 <template>
   <div class="inbox-container">
-    <router-link class="inbox-back" to="/inbox">← Back to inbox</router-link>
+    <router-link class="inbox-back" to="/inbox">← Back to notifications</router-link>
     <header class="inbox-heading conversation-heading">
-      <h1>{{ conversation?.subject || 'Conversation' }}</h1>
+      <h1>{{ conversation?.subject || 'Notification' }}</h1>
       <EnvelopeIcon class="inbox-heading-icon" />
     </header>
 
-    <div v-if="loading" class="inbox-state" role="status">Loading conversation...</div>
+    <div v-if="loading" class="inbox-state" role="status">Loading notification...</div>
 
     <div v-else-if="conversation" class="conversation-detail">
       <div class="messages">
         <div v-if="conversation.messages.length === 0" class="inbox-state">
-          No messages in this conversation.
+          This notification has no messages.
         </div>
         <div v-for="message in conversation.messages" :key="message.id" class="message">
           <div class="message-header">
@@ -50,11 +50,11 @@ const loadConversation = async (id: string) => {
     conversation.value = null
     const status = (error as { response?: { status?: number } })?.response?.status
     if (status === 404) {
-      errorMessage.value = 'Conversation not found'
+      errorMessage.value = 'Notification not found'
     } else if (status === 403) {
-      errorMessage.value = 'Access denied to this conversation'
+      errorMessage.value = 'Access denied to this notification'
     } else {
-      errorMessage.value = 'Failed to load conversation details'
+      errorMessage.value = 'Failed to load notification details'
     }
   } finally {
     loading.value = false
@@ -68,7 +68,7 @@ watch(
       loadConversation(id)
     } else {
       conversation.value = null
-      errorMessage.value = 'Conversation not found'
+      errorMessage.value = 'Notification not found'
     }
   },
   { immediate: true }
