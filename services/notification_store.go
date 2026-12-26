@@ -10,7 +10,6 @@ import (
 
 type NotificationStore interface {
 	CreateNotification(ctx context.Context, notification *types.Notification) error
-	CreateMessage(ctx context.Context, message *types.Message) error
 	GetNotificationByID(ctx context.Context, notificationID string) (types.Notification, error)
 	GetNotificationByIDAndUser(ctx context.Context, notificationID string) (types.Notification, error)
 	GetNotifications(ctx context.Context) ([]types.Notification, error)
@@ -32,16 +31,6 @@ func (s *notificationStore) CreateNotification(ctx context.Context, notification
 	}
 	notification.ID = notificationID
 	return s.repo.CreateNotification(ctx, notification)
-}
-
-func (s *notificationStore) CreateMessage(ctx context.Context, message *types.Message) error {
-	message.SenderID = getUserID(ctx)
-	messageID, err := utilities.GenerateIDString()
-	if err != nil {
-		return err
-	}
-	message.ID = messageID
-	return s.repo.CreateMessage(ctx, message)
 }
 
 func (s *notificationStore) RemoveNotification(ctx context.Context, notificationID string) error {

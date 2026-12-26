@@ -8,18 +8,11 @@
 
     <div v-if="loading" class="inbox-state" role="status">Loading notification...</div>
 
-    <div v-else-if="notification" class="notification-detail">
-      <div class="messages">
-        <div v-if="notification.messages.length === 0" class="inbox-state">
-          This notification has no messages.
-        </div>
-        <div v-for="message in notification.messages" :key="message.id" class="message">
-          <div class="message-header">
-            <div class="message-time">{{ formatDate(message.created_at) }}</div>
-          </div>
-          <div class="message-body" v-html="message.body"></div>
-        </div>
+    <div v-else-if="notification" class="message">
+      <div class="message-header">
+        <div class="message-time">{{ formatDate(notification.created_at) }}</div>
       </div>
+      <div class="message-body" v-html="notification.body"></div>
     </div>
 
     <p v-if="errorMessage" class="inbox-error" role="alert">{{ errorMessage }}</p>
@@ -96,11 +89,6 @@ watch(
   margin-bottom: 20px;
   font-size: 13px;
   color: var(--muted-text-color);
-}
-.messages {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 .message {
   border: 1px solid var(--border-color);

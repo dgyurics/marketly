@@ -49,32 +49,16 @@ func (s *notificationService) SendEmail(to, subject string, template HtmlTemplat
 }
 
 func (s *notificationService) Notify(to, subject string, template HtmlTemplate, data interface{}) error {
-	ctx := systemContext()
-
-	notification := &types.Notification{
-		RecipientID: to,
-		Type:        types.NotificationKind,
-		Subject:     subject,
-	}
-	if err := s.notificationStore.CreateNotification(ctx, notification); err != nil {
-		return err
-	}
-
 	body, err := s.templateService.RenderHtmlToString(template, data)
 	if err != nil {
 		return err
 	}
 
-	msg := &types.Message{
-		NotificationID: notification.ID,
-		Body:           body,
+	notification := &types.Notification{
+		RecipientID: to,
+		Type:        types.NotificationKind,
+		Subject:     subject,
+		Body:        body,
 	}
-
-	return s.notificationStore.CreateMessage(ctx, msg)
-}
-
-const systemUserID = "1"
-
-func systemContext() context.Context {
-	return context.WithValue(context.Background(), UserKey, &types.User{ID: systemUserID, Role: "system"})
+	return s.notificationStore.CreateNotification(context.Background(), notification)
 }
