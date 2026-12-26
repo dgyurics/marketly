@@ -12,13 +12,13 @@ import (
 
 type NotificationRoutes struct {
 	router
-	notificationStore services.NotificationStore
+	notificationService services.NotificationService
 }
 
-func NewNotificationRoutes(notificationStore services.NotificationStore, router router) *NotificationRoutes {
+func NewNotificationRoutes(notificationService services.NotificationService, router router) *NotificationRoutes {
 	return &NotificationRoutes{
-		router:            router,
-		notificationStore: notificationStore,
+		router:              router,
+		notificationService: notificationService,
 	}
 }
 
@@ -42,7 +42,7 @@ func (h *NotificationRoutes) CreateNotification(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	if err := h.notificationStore.CreateNotification(r.Context(), &notification); err != nil {
+	if err := h.notificationService.CreateNotification(r.Context(), &notification); err != nil {
 		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -51,7 +51,7 @@ func (h *NotificationRoutes) CreateNotification(w http.ResponseWriter, r *http.R
 }
 
 func (h *NotificationRoutes) GetNotifications(w http.ResponseWriter, r *http.Request) {
-	notifications, err := h.notificationStore.GetNotifications(r.Context())
+	notifications, err := h.notificationService.GetNotifications(r.Context())
 	if err != nil {
 		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
 		return
@@ -60,7 +60,7 @@ func (h *NotificationRoutes) GetNotifications(w http.ResponseWriter, r *http.Req
 }
 
 func (h *NotificationRoutes) GetNotificationAdmin(w http.ResponseWriter, r *http.Request) {
-	notification, err := h.notificationStore.GetNotificationByID(r.Context(), r.PathValue("id"))
+	notification, err := h.notificationService.GetNotificationByID(r.Context(), r.PathValue("id"))
 	if errors.Is(err, types.ErrNotFound) {
 		u.RespondWithError(w, r, http.StatusNotFound, err.Error())
 		return
@@ -74,7 +74,7 @@ func (h *NotificationRoutes) GetNotificationAdmin(w http.ResponseWriter, r *http
 
 func (h *NotificationRoutes) RemoveNotification(w http.ResponseWriter, r *http.Request) {
 	notificationID := r.PathValue("id")
-	err := h.notificationStore.RemoveNotification(r.Context(), notificationID)
+	err := h.notificationService.RemoveNotification(r.Context(), notificationID)
 	if errors.Is(err, types.ErrNotFound) {
 		u.RespondWithError(w, r, http.StatusNotFound, err.Error())
 		return
@@ -88,7 +88,7 @@ func (h *NotificationRoutes) RemoveNotification(w http.ResponseWriter, r *http.R
 }
 
 func (h *NotificationRoutes) GetNotification(w http.ResponseWriter, r *http.Request) {
-	notification, err := h.notificationStore.GetNotificationByIDAndUser(r.Context(), r.PathValue("id"))
+	notification, err := h.notificationService.GetNotificationByIDAndUser(r.Context(), r.PathValue("id"))
 	if errors.Is(err, types.ErrNotFound) {
 		u.RespondWithError(w, r, http.StatusNotFound, err.Error())
 		return
