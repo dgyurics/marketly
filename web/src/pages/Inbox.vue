@@ -5,13 +5,13 @@
         <h1>Notifications</h1>
         <p>Order and offer updates, all in one place.</p>
       </div>
-      <EnvelopeIcon class="inbox-heading-icon" />
+      <BellIcon class="inbox-heading-icon" />
     </header>
 
     <div class="notification-list">
       <div v-if="loading" class="inbox-state" role="status">Loading notifications...</div>
       <div v-else-if="notifications.length === 0 && !errorMessage" class="inbox-state">
-        <EnvelopeIcon class="empty-icon" />
+        <BellIcon class="empty-icon" />
         <h2>You're all caught up</h2>
         <p>Your notifications will appear here.</p>
       </div>
@@ -22,7 +22,7 @@
           :class="['notification-item', { 'notification-item--unread': isUnread(notification) }]"
         >
           <router-link :to="`/inbox/${notification.id}`" :tabindex="0" class="notification-link">
-            <span class="notification-symbol"><EnvelopeIcon /></span>
+            <span class="notification-symbol"><BellIcon /></span>
             <span class="notification-content">
               <span class="subject-text">{{ notification.subject }}</span>
               <span class="notification-meta">
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronRightIcon, EnvelopeIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { ChevronRightIcon, BellIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { ref, computed, onMounted } from 'vue'
 
 import { useInboxStore } from '@/store/inbox'

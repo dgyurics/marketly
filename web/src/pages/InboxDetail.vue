@@ -3,7 +3,7 @@
     <router-link class="inbox-back" to="/inbox">← Back to notifications</router-link>
     <header class="inbox-heading notification-heading">
       <h1>{{ notification?.subject || 'Notification' }}</h1>
-      <EnvelopeIcon class="inbox-heading-icon" />
+      <BellIcon class="inbox-heading-icon" />
     </header>
 
     <div v-if="loading" class="inbox-state" role="status">Loading notification...</div>
@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { EnvelopeIcon } from '@heroicons/vue/24/outline'
+import { BellIcon } from '@heroicons/vue/24/outline'
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 

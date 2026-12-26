@@ -46,7 +46,7 @@
             :tabindex="0"
             class="inbox-link"
           >
-            <EnvelopeIcon class="icon" />
+            <BellIcon class="icon" />
             <span v-if="inboxStore.unreadCount > 0" class="inbox-count">{{
               inboxStore.unreadCount
             }}</span>
@@ -76,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import { Bars3Icon, EnvelopeIcon, ShoppingBagIcon, UserIcon } from '@heroicons/vue/24/outline'
+import { Bars3Icon, BellIcon, ShoppingBagIcon, UserIcon } from '@heroicons/vue/24/outline'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { getCategories } from '@/services/api'

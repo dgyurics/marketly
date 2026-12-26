@@ -37,7 +37,7 @@
         <ChevronRightIcon class="link-arrow" />
       </router-link>
       <router-link to="/inbox" class="account-link">
-        <EnvelopeIcon class="link-icon" />
+        <BellIcon class="link-icon" />
         <span><strong>Notifications</strong><small>Order and offer updates</small></span>
         <ChevronRightIcon class="link-arrow" />
       </router-link>
@@ -57,7 +57,7 @@ import {
   BuildingStorefrontIcon,
   ChevronRightIcon,
   CubeIcon,
-  EnvelopeIcon,
+  BellIcon,
   MapPinIcon,
   RectangleStackIcon,
   ShoppingBagIcon,
