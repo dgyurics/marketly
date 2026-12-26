@@ -1,6 +1,5 @@
 export interface Notification {
   id: string
-  type: 'support' | 'notification'
   subject: string
   recipient_id: string
   recipient_last_read_at: string

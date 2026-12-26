@@ -25,12 +25,11 @@ func NewNotificationRepository(db *sql.DB) NotificationRepository {
 
 func (r *notificationRepository) CreateNotification(ctx context.Context, notification *types.Notification) error {
 	query := `
-		INSERT INTO notifications (id, type, subject, body, recipient_id)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO notifications (id, subject, body, recipient_id)
+		VALUES ($1, $2, $3, $4)
 	`
 	_, err := r.db.ExecContext(ctx, query,
 		notification.ID,
-		notification.Type,
 		notification.Subject,
 		notification.Body,
 		notification.RecipientID,
@@ -43,12 +42,12 @@ func (r *notificationRepository) GetNotificationByID(ctx context.Context, notifi
 
 	// Get notification details
 	query := `
-		SELECT id, type, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
+		SELECT id, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
 		FROM notifications
 		WHERE id = $1
 	`
 	err := r.db.QueryRowContext(ctx, query, notificationID).Scan(
-		&notification.ID, &notification.Type, &notification.Subject, &notification.Body,
+		&notification.ID, &notification.Subject, &notification.Body,
 		&notification.RecipientID, &notification.RecipientLastReadAt, &notification.UpdatedAt, &notification.CreatedAt)
 	if err == sql.ErrNoRows {
 		return notification, types.ErrNotFound
@@ -67,10 +66,10 @@ func (r *notificationRepository) GetNotificationByIDAndUser(ctx context.Context,
 		UPDATE notifications
 		SET recipient_last_read_at = NOW()
 		WHERE id = $1 AND recipient_id = $2
-		RETURNING id, type, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
+		RETURNING id, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
 	`
 	err := r.db.QueryRowContext(ctx, query, notificationID, userID).Scan(
-		&notification.ID, &notification.Type, &notification.Subject, &notification.Body,
+		&notification.ID, &notification.Subject, &notification.Body,
 		&notification.RecipientID, &notification.RecipientLastReadAt, &notification.UpdatedAt, &notification.CreatedAt)
 	if err == sql.ErrNoRows {
 		return notification, types.ErrNotFound
@@ -85,7 +84,7 @@ func (r *notificationRepository) GetNotificationByIDAndUser(ctx context.Context,
 func (r *notificationRepository) GetNotifications(ctx context.Context, userID string) ([]types.Notification, error) {
 	notifications := []types.Notification{}
 	query := `
-		SELECT id, type, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
+		SELECT id, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
 		FROM notifications
 		WHERE recipient_id = $1
 		ORDER BY updated_at DESC
@@ -100,7 +99,6 @@ func (r *notificationRepository) GetNotifications(ctx context.Context, userID st
 		var notification types.Notification
 		if err := rows.Scan(
 			&notification.ID,
-			&notification.Type,
 			&notification.Subject,
 			&notification.Body,
 			&notification.RecipientID,

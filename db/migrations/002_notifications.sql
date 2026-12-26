@@ -1,4 +1,3 @@
-ALTER TYPE conversation_type_enum RENAME TO notification_type_enum;
 ALTER TABLE conversations RENAME TO notifications;
 ALTER INDEX idx_conversations_recipient_id RENAME TO idx_notifications_recipient_id;
 ALTER TABLE messages RENAME COLUMN conversation_id TO notification_id;
@@ -13,3 +12,12 @@ SET body = COALESCE((
 ), '');
 ALTER TABLE notifications ALTER COLUMN body DROP DEFAULT;
 ALTER TABLE messages RENAME TO legacy_notification_messages;
+
+CREATE TABLE legacy_notification_types (
+    notification_id BIGINT PRIMARY KEY REFERENCES notifications(id) ON DELETE CASCADE,
+    type TEXT NOT NULL
+);
+INSERT INTO legacy_notification_types (notification_id, type)
+SELECT id, type::TEXT FROM notifications;
+ALTER TABLE notifications DROP COLUMN type;
+DROP TYPE conversation_type_enum;

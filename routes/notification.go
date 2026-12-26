@@ -29,10 +29,6 @@ func (h *NotificationRoutes) CreateNotification(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	if notification.Type == "" {
-		u.RespondWithError(w, r, http.StatusBadRequest, "type required")
-		return
-	}
 	if notification.Subject == "" {
 		u.RespondWithError(w, r, http.StatusBadRequest, "subject required")
 		return

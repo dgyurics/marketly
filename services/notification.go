@@ -56,7 +56,6 @@ func (s *notificationService) Notify(to, subject string, template HtmlTemplate, 
 
 	notification := &types.Notification{
 		RecipientID: to,
-		Type:        types.NotificationKind,
 		Subject:     subject,
 		Body:        body,
 	}
