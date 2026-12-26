@@ -8,36 +8,36 @@
       <EnvelopeIcon class="inbox-heading-icon" />
     </header>
 
-    <div class="conversation-list">
+    <div class="notification-list">
       <div v-if="loading" class="inbox-state" role="status">Loading notifications...</div>
-      <div v-else-if="conversations.length === 0 && !errorMessage" class="inbox-state">
+      <div v-else-if="notifications.length === 0 && !errorMessage" class="inbox-state">
         <EnvelopeIcon class="empty-icon" />
         <h2>You're all caught up</h2>
         <p>Your notifications will appear here.</p>
       </div>
-      <ul v-else class="conversation-rows">
+      <ul v-else class="notification-rows">
         <li
-          v-for="conversation in conversations"
-          :key="conversation.id"
-          :class="['conversation-item', { 'conversation-item--unread': isUnread(conversation) }]"
+          v-for="notification in notifications"
+          :key="notification.id"
+          :class="['notification-item', { 'notification-item--unread': isUnread(notification) }]"
         >
-          <router-link :to="`/inbox/${conversation.id}`" :tabindex="0" class="conversation-link">
-            <span class="conversation-symbol"><EnvelopeIcon /></span>
-            <span class="conversation-content">
-              <span class="subject-text">{{ conversation.subject }}</span>
-              <span class="conversation-meta">
-                <span v-if="isUnread(conversation)" class="unread-badge">New</span>
-                <span class="date">{{ formatDate(conversation.updated_at) }}</span>
+          <router-link :to="`/inbox/${notification.id}`" :tabindex="0" class="notification-link">
+            <span class="notification-symbol"><EnvelopeIcon /></span>
+            <span class="notification-content">
+              <span class="subject-text">{{ notification.subject }}</span>
+              <span class="notification-meta">
+                <span v-if="isUnread(notification)" class="unread-badge">New</span>
+                <span class="date">{{ formatDate(notification.updated_at) }}</span>
               </span>
             </span>
-            <ChevronRightIcon class="conversation-arrow" />
+            <ChevronRightIcon class="notification-arrow" />
           </router-link>
           <button
             type="button"
             :tabindex="0"
             class="delete-btn"
             title="Delete notification"
-            @click="removeConversation(conversation.id)"
+            @click="removeNotification(notification.id)"
           >
             <TrashIcon class="delete-icon" />
           </button>
@@ -59,13 +59,13 @@ const inboxStore = useInboxStore()
 const loading = ref(false)
 const errorMessage = ref<string | null>(null)
 
-const conversations = computed(() => inboxStore.conversations)
+const notifications = computed(() => inboxStore.notifications)
 
-const loadConversations = async () => {
+const loadNotifications = async () => {
   loading.value = true
   errorMessage.value = null
   try {
-    await inboxStore.fetchConversations()
+    await inboxStore.fetchNotifications()
   } catch (error: unknown) {
     const status = (error as { response?: { status?: number } })?.response?.status
     if (status === 401) {
@@ -80,9 +80,9 @@ const loadConversations = async () => {
   }
 }
 
-const removeConversation = async (id: string) => {
+const removeNotification = async (id: string) => {
   try {
-    await inboxStore.removeConversation(id)
+    await inboxStore.removeNotification(id)
   } catch {
     errorMessage.value = 'Failed to delete notification'
   }
@@ -90,16 +90,16 @@ const removeConversation = async (id: string) => {
 
 const isUnread = inboxStore.isUnread
 
-onMounted(loadConversations)
+onMounted(loadNotifications)
 </script>
 
 <style scoped>
-.conversation-rows {
+.notification-rows {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.conversation-item {
+.notification-item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -109,14 +109,14 @@ onMounted(loadConversations)
   margin-bottom: 12px;
   transition: background 0.2s;
 }
-.conversation-item:hover {
+.notification-item:hover {
   background: var(--subtle-background);
 }
-.conversation-item--unread {
+.notification-item--unread {
   background: var(--subtle-background);
   border-color: var(--highlight-border-color);
 }
-.conversation-link {
+.notification-link {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -125,7 +125,7 @@ onMounted(loadConversations)
   padding: 10px;
   border-radius: var(--control-radius);
 }
-.conversation-symbol {
+.notification-symbol {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -136,16 +136,16 @@ onMounted(loadConversations)
   background: var(--subtle-background);
   color: var(--highlight-icon-color);
 }
-.conversation-symbol svg {
+.notification-symbol svg {
   width: 22px;
   height: 22px;
   stroke-width: 1.5;
 }
-.conversation-item--unread .conversation-symbol {
+.notification-item--unread .notification-symbol {
   background: var(--accent-background);
   color: var(--accent-color);
 }
-.conversation-content {
+.notification-content {
   flex: 1;
   min-width: 0;
 }
@@ -154,10 +154,10 @@ onMounted(loadConversations)
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-.conversation-item--unread .subject-text {
+.notification-item--unread .subject-text {
   font-weight: 600;
 }
-.conversation-meta {
+.notification-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -176,7 +176,7 @@ onMounted(loadConversations)
   border-radius: var(--control-radius);
   padding: 2px 6px;
 }
-.conversation-arrow {
+.notification-arrow {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -208,18 +208,18 @@ onMounted(loadConversations)
   margin-bottom: 16px;
 }
 @media (max-width: 600px) {
-  .conversation-item {
+  .notification-item {
     gap: 4px;
     padding: 8px;
   }
-  .conversation-link {
+  .notification-link {
     gap: 12px;
   }
-  .conversation-symbol {
+  .notification-symbol {
     width: 36px;
     height: 36px;
   }
-  .conversation-arrow {
+  .notification-arrow {
     display: none;
   }
 }

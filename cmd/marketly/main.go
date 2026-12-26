@@ -103,7 +103,7 @@ func initializeServer(config types.Config, services servicesContainer) *http.Ser
 		routes.NewShippingZoneRoutes(services.Shipping, baseRouter),
 		routes.NewCartRoutes(services.Cart, baseRouter),
 		routes.NewCategoryRoutes(services.Category, baseRouter),
-		routes.NewConversationRoutes(services.Conversation, baseRouter),
+		routes.NewNotificationRoutes(services.NotificationStore, baseRouter),
 		routes.NewHealthRoutes(baseRouter),
 		routes.NewImageRoutes(services.Image, services.ImageTransform, services.Product, config.Image, baseRouter),
 		routes.NewOrderRoutes(config.AppMetadata.PaymentOptions, services.Order, services.Tax, services.Payment, services.Cart, services.Address, baseRouter),
@@ -149,7 +149,7 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 	imageRepository := repositories.NewImageRepository(db)
 	shippingZoneRepository := repositories.NewShippingZoneRepository(db)
 	offerRepository := repositories.NewOfferRepository(db)
-	conversationRepository := repositories.NewConversationRepository(db)
+	notificationRepository := repositories.NewNotificationRepository(db)
 	registrationRepository := repositories.NewRegistrationRepository(db)
 
 	// create HTTP client
@@ -157,9 +157,9 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 
 	// create services
 	templateService := services.NewTemplateService()
-	conversationService := services.NewConversationService(conversationRepository)
+	notificationStore := services.NewNotificationStore(notificationRepository)
 	emailService := services.NewEmailService(config.Email)
-	notificationService := services.NewNotificationService(emailService, templateService, conversationService, config.BaseURL)
+	notificationService := services.NewNotificationService(emailService, templateService, notificationStore, config.BaseURL)
 	addressService := services.NewAddressService(addressRepository)
 	shippingZoneService := services.NewShippingZoneService(shippingZoneRepository)
 	userService := services.NewUserService(userRepository)
@@ -181,53 +181,53 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 	offerService := services.NewOfferService(productRepository, offerRepository, userService, productService, notificationService)
 
 	return servicesContainer{
-		Address:        addressService,
-		Category:       categoryService,
-		Cart:           cartService,
-		Conversation:   conversationService,
-		Image:          imageService,
-		ImageTransform: imageTransformService,
-		JWT:            jwtService,
-		Notification:   notificationService,
-		Order:          orderService,
-		Password:       passwordService,
-		Payment:        paymentService,
-		Product:        productService,
-		Assistant:      assistantService,
-		Offer:          offerService,
-		RateLimit:      rateLimitService,
-		Refresh:        refreshService,
-		Registration:   registrationService,
-		Shipping:       shippingZoneService,
-		Schedule:       scheduleService,
-		Tax:            taxService,
-		User:           userService,
+		Address:           addressService,
+		Category:          categoryService,
+		Cart:              cartService,
+		NotificationStore: notificationStore,
+		Image:             imageService,
+		ImageTransform:    imageTransformService,
+		JWT:               jwtService,
+		Notification:      notificationService,
+		Order:             orderService,
+		Password:          passwordService,
+		Payment:           paymentService,
+		Product:           productService,
+		Assistant:         assistantService,
+		Offer:             offerService,
+		RateLimit:         rateLimitService,
+		Refresh:           refreshService,
+		Registration:      registrationService,
+		Shipping:          shippingZoneService,
+		Schedule:          scheduleService,
+		Tax:               taxService,
+		User:              userService,
 	}
 }
 
 // servicesContainer holds all service dependencies
 type servicesContainer struct {
-	Address        services.AddressService
-	Cart           services.CartService
-	Category       services.CategoryService
-	Conversation   services.ConversationService
-	Image          services.ImageService
-	ImageTransform services.ImageTransformService
-	JWT            services.JWTService
-	Notification   services.NotificationService
-	Offer          services.OfferService
-	Order          services.OrderService
-	Password       services.PasswordService
-	Payment        services.PaymentService
-	Product        services.ProductService
-	Assistant      services.AssistantService
-	RateLimit      services.RateLimitService
-	Refresh        services.RefreshService
-	Registration   services.RegistrationService
-	Shipping       services.ShippingZoneService
-	Schedule       services.ScheduleService
-	Tax            services.TaxService
-	User           services.UserService
+	Address           services.AddressService
+	Cart              services.CartService
+	Category          services.CategoryService
+	NotificationStore services.NotificationStore
+	Image             services.ImageService
+	ImageTransform    services.ImageTransformService
+	JWT               services.JWTService
+	Notification      services.NotificationService
+	Offer             services.OfferService
+	Order             services.OrderService
+	Password          services.PasswordService
+	Payment           services.PaymentService
+	Product           services.ProductService
+	Assistant         services.AssistantService
+	RateLimit         services.RateLimitService
+	Refresh           services.RefreshService
+	Registration      services.RegistrationService
+	Shipping          services.ShippingZoneService
+	Schedule          services.ScheduleService
+	Tax               services.TaxService
+	User              services.UserService
 }
 
 // gracefulShutdown handles termination signals and gracefully shuts down the server.

@@ -1,4 +1,4 @@
-export interface Conversation {
+export interface Notification {
   id: string
   type: 'support' | 'notification'
   subject: string
@@ -12,7 +12,7 @@ export interface Conversation {
 export interface Message {
   id: string
   sender_id: string
-  conversation_id: string
+  notification_id: string
   body: string
   created_at: string
 }

@@ -145,7 +145,7 @@ export async function createAppRouter() {
   // fetch inbox on every navigation
   router.afterEach(() => {
     if (useAuthStore().isAuthenticated) {
-      useInboxStore().fetchConversations()
+      useInboxStore().fetchNotifications()
     }
   })
 

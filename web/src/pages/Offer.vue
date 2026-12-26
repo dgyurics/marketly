@@ -93,7 +93,7 @@ const handleSubmit = async () => {
 
     await createOffer(productId, finalOfferPrice, comment.value.trim())
     success.value = true
-    await inboxStore.fetchConversations()
+    await inboxStore.fetchNotifications()
   } catch (error: any) {
     const status = error.response?.status
     if (status === 404) {

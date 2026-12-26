@@ -29,7 +29,7 @@ import type {
   StripeIntentResponse,
   PaymentOptions,
 } from '@/types'
-import type { Conversation } from '@/types/conversation'
+import type { Notification } from '@/types/notification'
 import { API_URL as baseURL, REQUEST_TIMEOUT as timeout } from '@/utilities/env'
 
 const apiClient = axios.create({
@@ -482,19 +482,19 @@ export const getOffersByProductId = async (id: string): Promise<Offer[]> => {
   return response.data
 }
 
-/* Conversation endpoints */
-export const getConversations = async (): Promise<Conversation[]> => {
-  const response = await apiClient.get('/conversations')
+/* Notification endpoints */
+export const getNotifications = async (): Promise<Notification[]> => {
+  const response = await apiClient.get('/notifications')
   return response.data
 }
 
-export const getConversationById = async (id: string): Promise<Conversation> => {
-  const response = await apiClient.get(`/conversations/${id}`)
+export const getNotificationById = async (id: string): Promise<Notification> => {
+  const response = await apiClient.get(`/notifications/${id}`)
   return response.data
 }
 
-export const removeConversation = async (id: string): Promise<void> => {
-  await apiClient.delete(`/conversations/${id}`)
+export const removeNotification = async (id: string): Promise<void> => {
+  await apiClient.delete(`/notifications/${id}`)
 }
 
 export const autofillProduct = async (

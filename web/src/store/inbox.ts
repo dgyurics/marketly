@@ -1,64 +1,64 @@
 import { defineStore } from 'pinia'
 
 import {
-  getConversations as apiGetConversations,
-  getConversationById as apiGetConversationById,
-  removeConversation as apiRemoveConversation,
+  getNotifications as apiGetNotifications,
+  getNotificationById as apiGetNotificationById,
+  removeNotification as apiRemoveNotification,
 } from '@/services/api'
-import type { Conversation } from '@/types/conversation'
+import type { Notification } from '@/types/notification'
 
 export const useInboxStore = defineStore('inbox', {
   state: () => ({
-    conversations: [] as Conversation[],
+    notifications: [] as Notification[],
   }),
 
   getters: {
     unreadCount: (state) =>
-      state.conversations.filter((c) => {
+      state.notifications.filter((c) => {
         const lastRead = new Date(c.recipient_last_read_at).getTime()
         const updatedAt = new Date(c.updated_at).getTime()
         return updatedAt + 50 > lastRead
       }).length,
 
-    isUnread: () => (conversation: Conversation) => {
-      const lastRead = new Date(conversation.recipient_last_read_at).getTime()
-      const updatedAt = new Date(conversation.updated_at).getTime()
+    isUnread: () => (notification: Notification) => {
+      const lastRead = new Date(notification.recipient_last_read_at).getTime()
+      const updatedAt = new Date(notification.updated_at).getTime()
       return updatedAt + 50 > lastRead
     },
   },
 
   actions: {
-    async fetchConversations() {
+    async fetchNotifications() {
       try {
-        this.conversations = await apiGetConversations()
-        return this.conversations
+        this.notifications = await apiGetNotifications()
+        return this.notifications
       } catch {
-        this.conversations = []
+        this.notifications = []
         return []
       }
     },
 
-    async fetchConversationById(id: string) {
+    async fetchNotificationById(id: string) {
       try {
-        return await apiGetConversationById(id)
+        return await apiGetNotificationById(id)
       } catch (err) {
-        console.error('Error fetching conversation:', err)
+        console.error('Error fetching notification:', err)
         throw err
       }
     },
 
-    async removeConversation(id: string) {
+    async removeNotification(id: string) {
       try {
-        await apiRemoveConversation(id)
-        await this.fetchConversations()
+        await apiRemoveNotification(id)
+        await this.fetchNotifications()
       } catch (err) {
-        console.error('Error removing conversation:', err)
+        console.error('Error removing notification:', err)
         throw err
       }
     },
 
     clearInbox() {
-      this.conversations = []
+      this.notifications = []
     },
   },
 })

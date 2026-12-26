@@ -435,7 +435,7 @@ h2 {
   }
 }
 
-/* Shared layout for inbox lists and conversation details. */
+/* Shared layout for inbox lists and notification details. */
 .inbox-container {
   width: 100%;
   max-width: 1000px;

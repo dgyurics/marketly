@@ -80,7 +80,7 @@ const handleLogin = async () => {
     const authTokens = await apiLogin(email.value, password.value)
     authStore.setTokens(authTokens)
     useCartStore().fetchCart()
-    useInboxStore().fetchConversations()
+    useInboxStore().fetchNotifications()
 
     // Clear email + password field after successful login
     email.value = ''

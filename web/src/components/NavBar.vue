@@ -41,7 +41,7 @@
             <span v-if="cartStore.hasItems" class="cart-count">{{ cartStore.totalQuantity }}</span>
           </router-link>
           <router-link
-            v-if="authStore.hasMinimumRole('user') || inboxStore.conversations.length > 0"
+            v-if="authStore.hasMinimumRole('user') || inboxStore.notifications.length > 0"
             to="/inbox"
             :tabindex="0"
             class="inbox-link"

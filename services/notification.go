@@ -14,18 +14,18 @@ type NotificationService interface {
 }
 
 type notificationService struct {
-	emailService        EmailService
-	templateService     TemplateService
-	conversationService ConversationService
-	baseURL             string
+	emailService      EmailService
+	templateService   TemplateService
+	notificationStore NotificationStore
+	baseURL           string
 }
 
-func NewNotificationService(emailService EmailService, templateService TemplateService, conversationService ConversationService, baseURL string) NotificationService {
+func NewNotificationService(emailService EmailService, templateService TemplateService, notificationStore NotificationStore, baseURL string) NotificationService {
 	return &notificationService{
-		emailService:        emailService,
-		templateService:     templateService,
-		conversationService: conversationService,
-		baseURL:             baseURL,
+		emailService:      emailService,
+		templateService:   templateService,
+		notificationStore: notificationStore,
+		baseURL:           baseURL,
 	}
 }
 
@@ -51,12 +51,12 @@ func (s *notificationService) SendEmail(to, subject string, template HtmlTemplat
 func (s *notificationService) Notify(to, subject string, template HtmlTemplate, data interface{}) error {
 	ctx := systemContext()
 
-	conv := &types.Conversation{
+	notification := &types.Notification{
 		RecipientID: to,
-		Type:        types.Notification,
+		Type:        types.NotificationKind,
 		Subject:     subject,
 	}
-	if err := s.conversationService.CreateConversation(ctx, conv); err != nil {
+	if err := s.notificationStore.CreateNotification(ctx, notification); err != nil {
 		return err
 	}
 
@@ -66,11 +66,11 @@ func (s *notificationService) Notify(to, subject string, template HtmlTemplate, 
 	}
 
 	msg := &types.Message{
-		ConversationID: conv.ID,
+		NotificationID: notification.ID,
 		Body:           body,
 	}
 
-	return s.conversationService.CreateMessage(ctx, msg)
+	return s.notificationStore.CreateMessage(ctx, msg)
 }
 
 const systemUserID = "1"

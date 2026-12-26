@@ -59,8 +59,8 @@ onMounted(async () => {
 // order notification has landed in the inbox.
 const clearCart = () => {
   const poll = window.setInterval(async () => {
-    await Promise.all([cartStore.fetchCart(), inboxStore.fetchConversations()])
-    if (!cartStore.hasItems && inboxStore.conversations.length > 0) {
+    await Promise.all([cartStore.fetchCart(), inboxStore.fetchNotifications()])
+    if (!cartStore.hasItems && inboxStore.notifications.length > 0) {
       window.clearInterval(poll)
     }
   }, 1500)
