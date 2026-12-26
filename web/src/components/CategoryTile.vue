@@ -1,24 +1,17 @@
 <template>
-  <div class="category-tile" :tabindex="0" @click="handleClick">
+  <router-link class="category-tile" :to="`/admin/categories/${category.id}`">
     <div class="category-info">
       <h3 class="category-title">{{ category.name }}</h3>
       <p v-if="category.description" class="category-description">{{ category.description }}</p>
       <p class="category-slug">{{ category.slug }}</p>
     </div>
-  </div>
+  </router-link>
 </template>
 
 <script setup lang="ts">
 import type { Category } from '@/types'
 
 defineProps<{ category: Category }>()
-const emit = defineEmits<{
-  click: []
-}>()
-
-const handleClick = () => {
-  emit('click')
-}
 </script>
 
 <style scoped>

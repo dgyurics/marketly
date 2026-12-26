@@ -1,11 +1,5 @@
 <template>
-  <div
-    v-if="imgURL"
-    class="product-tile"
-    :tabindex="0"
-    @click="goToProductPage"
-    @keydown.enter="goToProductPage"
-  >
+  <router-link v-if="imgURL && product.id" class="product-tile" :to="`/products/${product.id}`">
     <div class="image-container">
       <img :src="imgURL" :alt="product.name" class="product-image" />
     </div>
@@ -18,33 +12,23 @@
         {{ displayPrice(product.member_price) }} <span>for members</span>
       </p>
     </div>
-  </div>
+  </router-link>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 
 import type { Product } from '@/types'
 import { displayPrice } from '@/utilities/currency'
 
 const props = defineProps<{ product: Product }>()
 
-const router = useRouter()
-
-const goToProductPage = () => {
-  if (!props.product.id) {
-    console.error('Product is missing or has no ID:', props.product)
-    return
-  }
-  router.push(`/products/${props.product.id}`)
-}
-
 const imgURL = computed(() => props.product.images.find((img) => img.type === 'hero')?.url ?? '')
 </script>
 
 <style scoped>
 .product-tile {
+  display: block;
   min-width: 0;
   cursor: pointer;
   text-align: left;

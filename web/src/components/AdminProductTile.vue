@@ -1,5 +1,5 @@
 <template>
-  <div class="product-tile" :tabindex="0" @click="handleClick" @keydown.enter="handleClick">
+  <router-link class="product-tile" :to="`/admin/products/${product.id}`">
     <div class="image-container">
       <img v-if="imageUrl" :src="imageUrl" alt="" class="product-image" loading="lazy" />
       <span v-else class="no-image">No image</span>
@@ -23,27 +23,21 @@
         </div>
       </div>
     </div>
-  </div>
+  </router-link>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 
 import type { Product } from '@/types'
 import { formatPrice } from '@/utilities/currency'
 
 const props = defineProps<{ product: Product }>()
-const router = useRouter()
 const imageUrl = computed(
   () =>
     props.product.images?.find((image) => image.type === 'hero')?.url ||
     props.product.images?.[0]?.url
 )
-
-const handleClick = () => {
-  router.push(`/admin/products/${props.product.id}`)
-}
 </script>
 
 <style scoped>
