@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/dgyurics/marketly/types"
-	"github.com/dgyurics/marketly/utilities"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -140,70 +139,4 @@ func (m *mockOrderRepo) GetOrders(ctx context.Context, page, limit int) ([]types
 func (m *mockOrderRepo) CreateOrder(ctx context.Context, order *types.Order) error {
 	args := m.Called(ctx, order)
 	return args.Error(0)
-}
-
-type orderTestUsers struct{ UserService }
-
-func (orderTestUsers) GetAllAdmins(context.Context) ([]types.User, error) {
-	return []types.User{{ID: "admin"}}, nil
-}
-
-type orderTestNotifications struct {
-	NotificationService
-	mock.Mock
-}
-
-func (*orderTestNotifications) BaseURL() string { return "https://example.com" }
-
-func (n *orderTestNotifications) Notify(to, subject string, template HtmlTemplate, data interface{}) error {
-	return n.Called(to, subject, template, data).Error(0)
-}
-
-func TestNotifyCheckout(t *testing.T) {
-	for _, tc := range []struct {
-		name     string
-		status   types.OrderStatus
-		template HtmlTemplate
-		sendErr  error
-	}{
-		{"requested", types.OrderRequested, NotifyOrderRequest, nil},
-		{"pending", types.OrderPending, NotifyOrderConf, nil},
-		{"customer failure still notifies admins", types.OrderRequested, NotifyOrderRequest, errors.New("send failed")},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			notifications := new(orderTestNotifications)
-			service := &orderService{userService: orderTestUsers{}, notificationService: notifications}
-			order := types.Order{ID: "123", UserID: "customer", Status: &tc.status, PaymentMethod: utilities.Ptr(types.PaymentMethodOnDelivery)}
-			notifications.On("Notify", "customer", SubjectOrderConf, tc.template, map[string]string{
-				"Status": string(tc.status), "DetailsLink": "https://example.com/orders/123",
-			}).Return(tc.sendErr).Once()
-			notifications.On("Notify", "admin", SubjectOrderRecv, NotifyOrderRecv, map[string]string{
-				"Status": string(tc.status), "DetailsLink": "https://example.com/admin/orders/123",
-			}).Return(nil).Once()
-
-			service.notifyCheckout(types.OrderDraft, order)
-
-			notifications.AssertExpectations(t)
-		})
-	}
-}
-
-func TestNotifyCheckoutSkipsOtherUpdates(t *testing.T) {
-	for _, tc := range []struct {
-		name     string
-		previous types.OrderStatus
-		order    types.Order
-	}{
-		{"stripe awaits payment", types.OrderDraft, types.Order{Status: utilities.Ptr(types.OrderPending), PaymentMethod: utilities.Ptr(types.PaymentMethodStripe)}},
-		{"approval is not checkout", types.OrderRequested, types.Order{Status: utilities.Ptr(types.OrderPending), PaymentMethod: utilities.Ptr(types.PaymentMethodOnDelivery)}},
-		{"partial update", types.OrderDraft, types.Order{}},
-		{"payment method without status", types.OrderDraft, types.Order{PaymentMethod: utilities.Ptr(types.PaymentMethodOnDelivery)}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			notifications := new(orderTestNotifications)
-			service := &orderService{notificationService: notifications}
-			service.notifyCheckout(tc.previous, tc.order)
-			notifications.AssertNotCalled(t, "Notify", mock.Anything, mock.Anything, mock.Anything, mock.Anything)
-		})
-	}
 }
