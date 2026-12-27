@@ -58,8 +58,21 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 		return err
 	}
 	if previous.Status != nil && *previous.Status == types.OrderDraft && order.PaymentMethod != nil {
-		if *order.PaymentMethod == types.PaymentMethodOnDelivery {
-			os.notifyOrderCreated(ctx, *order)
+		if *order.PaymentMethod != types.PaymentMethodOnDelivery {
+			return nil
+		}
+		template := NotifyOrderConf
+		if *order.Status == types.OrderRequested {
+			template = NotifyOrderRequest
+		}
+		go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", *order)
+		admins, err := os.userService.GetAllAdmins(ctx)
+		if err != nil {
+			slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
+			return nil
+		}
+		for _, admin := range admins {
+			go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", *order)
 		}
 		return nil
 	}
@@ -77,23 +90,6 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
-}
-
-func (os *orderService) notifyOrderCreated(ctx context.Context, order types.Order) {
-	template := NotifyOrderConf
-	if *order.Status == types.OrderRequested {
-		template = NotifyOrderRequest
-	}
-	go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", order)
-
-	admins, err := os.userService.GetAllAdmins(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-		return
-	}
-	for _, admin := range admins {
-		go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", order)
-	}
 }
 
 func (os *orderService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) {

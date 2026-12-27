@@ -166,37 +166,6 @@ func (n orderTestNotifications) Notify(to, _ string, template HtmlTemplate, data
 	return nil
 }
 
-func TestNotifyOrderCreated(t *testing.T) {
-	for _, tc := range []struct {
-		status   types.OrderStatus
-		template HtmlTemplate
-	}{
-		{types.OrderRequested, NotifyOrderRequest},
-		{types.OrderPending, NotifyOrderConf},
-		{types.OrderPaid, NotifyOrderConf},
-	} {
-		t.Run(string(tc.status), func(t *testing.T) {
-			notifications := orderTestNotifications{sent: make(chan orderTestNotification, 2)}
-			service := &orderService{userService: orderTestUsers{}, notificationService: notifications}
-			order := types.Order{ID: "123", UserID: "customer", Status: &tc.status}
-			service.notifyOrderCreated(context.Background(), order)
-			for i := 0; i < 2; i++ {
-				select {
-				case notification := <-notifications.sent:
-					if notification.to == "customer" && (notification.template != tc.template || notification.data["DetailsLink"] != "https://example.com/orders/123") {
-						t.Fatalf("unexpected customer notification: %+v", notification)
-					}
-					if notification.to == "admin" && (notification.template != NotifyOrderRecv || notification.data["DetailsLink"] != "https://example.com/admin/orders/123") {
-						t.Fatalf("unexpected admin notification: %+v", notification)
-					}
-				case <-time.After(time.Second):
-					t.Fatal("notification not sent")
-				}
-			}
-		})
-	}
-}
-
 func TestUpdateOrderNotifications(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
