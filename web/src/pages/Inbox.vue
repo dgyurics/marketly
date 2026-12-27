@@ -3,7 +3,6 @@
     <header class="inbox-heading">
       <div>
         <h1>Notifications</h1>
-        <p>Order and offer updates, all in one place.</p>
       </div>
       <BellIcon class="inbox-heading-icon" />
     </header>
