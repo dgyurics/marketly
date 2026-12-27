@@ -57,6 +57,7 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
+	// Only pay-on-delivery checkout sends notifications here; Stripe waits for payment.
 	if previous.Status == nil || *previous.Status != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery {
 		return nil
 	}
