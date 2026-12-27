@@ -10,7 +10,6 @@ import (
 )
 
 type NotificationService interface {
-	CreateNotification(ctx context.Context, notification *types.Notification) error
 	GetNotificationByID(ctx context.Context, notificationID string) (types.Notification, error)
 	GetNotificationByIDAndUser(ctx context.Context, notificationID string) (types.Notification, error)
 	GetNotifications(ctx context.Context) ([]types.Notification, error)
@@ -61,21 +60,17 @@ func (s *notificationService) Notify(to, subject string, template HtmlTemplate, 
 		return err
 	}
 
-	notification := &types.Notification{
-		RecipientID: to,
-		Subject:     subject,
-		Body:        body,
-	}
-	return s.CreateNotification(context.Background(), notification)
-}
-
-func (s *notificationService) CreateNotification(ctx context.Context, notification *types.Notification) error {
 	notificationID, err := utilities.GenerateIDString()
 	if err != nil {
 		return err
 	}
-	notification.ID = notificationID
-	return s.repo.CreateNotification(ctx, notification)
+	notification := &types.Notification{
+		ID:          notificationID,
+		RecipientID: to,
+		Subject:     subject,
+		Body:        body,
+	}
+	return s.repo.CreateNotification(context.Background(), notification)
 }
 
 func (s *notificationService) RemoveNotification(ctx context.Context, notificationID string) error {
