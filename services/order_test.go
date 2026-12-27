@@ -196,3 +196,50 @@ func TestNotifyOrderCreated(t *testing.T) {
 		})
 	}
 }
+
+func TestUpdateOrderNotifications(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		previous types.OrderStatus
+		status   types.OrderStatus
+		method   types.PaymentMethod
+		count    int
+		template HtmlTemplate
+	}{
+		{"delivery checkout", types.OrderDraft, types.OrderRequested, types.PaymentMethodOnDelivery, 2, NotifyOrderRequest},
+		{"member checkout", types.OrderDraft, types.OrderPending, types.PaymentMethodOnDelivery, 2, NotifyOrderConf},
+		{"stripe checkout", types.OrderDraft, types.OrderPending, types.PaymentMethodStripe, 0, ""},
+		{"admin approval", types.OrderRequested, types.OrderPending, types.PaymentMethodOnDelivery, 1, NotifyOrderUpdate},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			repo := new(mockOrderRepo)
+			notifications := orderTestNotifications{sent: make(chan orderTestNotification, 2)}
+			service := &orderService{orderRepo: repo, userService: orderTestUsers{}, notificationService: notifications}
+			order := &types.Order{ID: "123", UserID: "customer", Status: &tc.status, PaymentMethod: &tc.method}
+			repo.On("GetOrderByID", ctx, order.ID).Return(types.Order{Status: &tc.previous}, nil).Once()
+			repo.On("UpdateOrder", ctx, order).Return(nil).Once()
+			if err := service.UpdateOrder(ctx, order); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < tc.count; i++ {
+				select {
+				case got := <-notifications.sent:
+					if got.to == "customer" && got.template != tc.template {
+						t.Fatalf("unexpected notification: %+v", got)
+					}
+				case <-time.After(time.Second):
+					t.Fatal("notification not sent")
+				}
+			}
+			if tc.count == 0 {
+				select {
+				case got := <-notifications.sent:
+					t.Fatalf("unexpected notification: %+v", got)
+				case <-time.After(20 * time.Millisecond):
+				}
+			}
+			repo.AssertExpectations(t)
+		})
+	}
+}

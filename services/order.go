@@ -11,8 +11,6 @@ import (
 )
 
 type OrderService interface {
-	PrepareOrderPayment(ctx context.Context, order *types.Order) error
-	ConfirmOrder(ctx context.Context, order *types.Order) error
 	CreateOrder(ctx context.Context, order *types.Order) error
 	UpdateOrder(ctx context.Context, order *types.Order) error
 	GetOrderByIDAndUser(ctx context.Context, orderID string) (types.Order, error)
@@ -52,15 +50,21 @@ func (os *orderService) CreateOrder(ctx context.Context, order *types.Order) (er
 }
 
 func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) error {
+	previous, err := os.orderRepo.GetOrderByID(ctx, order.ID)
+	if err != nil {
+		return err
+	}
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
+	if previous.Status != nil && *previous.Status == types.OrderDraft && order.PaymentMethod != nil {
+		if *order.PaymentMethod == types.PaymentMethodOnDelivery {
+			os.notifyOrderCreated(ctx, *order)
+		}
+		return nil
+	}
 	go os.notifyOrder(order.UserID, SubjectOrderUpdate, NotifyOrderUpdate, "orders", *order)
 	return nil
-}
-
-func (os *orderService) PrepareOrderPayment(ctx context.Context, order *types.Order) error {
-	return os.orderRepo.UpdateOrder(ctx, order)
 }
 
 func (os *orderService) GetOrderByID(ctx context.Context, orderID string) (types.Order, error) {
@@ -73,14 +77,6 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
-}
-
-func (os *orderService) ConfirmOrder(ctx context.Context, order *types.Order) error {
-	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
-		return err
-	}
-	os.notifyOrderCreated(ctx, *order)
-	return nil
 }
 
 func (os *orderService) notifyOrderCreated(ctx context.Context, order types.Order) {

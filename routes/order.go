@@ -246,7 +246,7 @@ func (h *OrderRoutes) CheckoutWithStripe(w http.ResponseWriter, r *http.Request)
 	order.PaymentMethod = u.Ptr(types.PaymentMethodStripe)
 	order.Status = u.Ptr(types.OrderPending)
 
-	err = h.orderService.PrepareOrderPayment(r.Context(), &order)
+	err = h.orderService.UpdateOrder(r.Context(), &order)
 	if errors.Is(err, types.ErrConstraintViolation) {
 		u.RespondWithError(w, r, http.StatusConflict, "order is not open")
 		return
@@ -311,7 +311,7 @@ func (h *OrderRoutes) CheckoutOnDelivery(w http.ResponseWriter, r *http.Request)
 		order.Status = u.Ptr(types.OrderPending)
 	}
 
-	err = h.orderService.ConfirmOrder(r.Context(), &order)
+	err = h.orderService.UpdateOrder(r.Context(), &order)
 	if errors.Is(err, types.ErrConstraintViolation) {
 		u.RespondWithError(w, r, http.StatusConflict, "order is not open")
 		return

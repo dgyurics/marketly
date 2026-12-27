@@ -18,14 +18,6 @@ type MockOrderService struct {
 	mock.Mock
 }
 
-func (m *MockOrderService) PrepareOrderPayment(ctx context.Context, order *types.Order) error {
-	return m.Called(ctx, order).Error(0)
-}
-
-func (m *MockOrderService) ConfirmOrder(ctx context.Context, order *types.Order) error {
-	return m.Called(ctx, order).Error(0)
-}
-
 func TestPopulateOrderFromCartUsesProductPrice(t *testing.T) {
 	price := int64(1200)
 	order := types.Order{
@@ -101,7 +93,7 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 			orders.On("GetOrderByIDAndUser", mock.Anything, "order-1").Return(types.Order{
 				ID: "order-1", UserID: "user-1", Status: utilities.Ptr(types.OrderDraft),
 			}, nil).Once()
-			orders.On("ConfirmOrder", mock.Anything, mock.MatchedBy(func(order *types.Order) bool {
+			orders.On("UpdateOrder", mock.Anything, mock.MatchedBy(func(order *types.Order) bool {
 				return order.ID == "order-1" && *order.Status == status && *order.PaymentMethod == types.PaymentMethodOnDelivery
 			})).Return(nil).Once()
 			cart.On("RemoveItems", mock.Anything).Return(nil).Once()
