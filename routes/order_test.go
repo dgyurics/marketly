@@ -17,6 +17,14 @@ import (
 
 type MockOrderService struct {
 	mock.Mock
+	sent chan services.HtmlTemplate
+}
+
+func (m *MockOrderService) NotifyOrder(_ string, _ string, template services.HtmlTemplate, _ types.Order) error {
+	if m.sent != nil {
+		m.sent <- template
+	}
+	return nil
 }
 
 func TestPopulateOrderFromCartUsesProductPrice(t *testing.T) {
@@ -84,18 +92,6 @@ func (checkoutUsers) GetAllAdmins(context.Context) ([]types.User, error) {
 	return nil, nil
 }
 
-type checkoutNotifications struct {
-	services.NotificationService
-	sent chan services.HtmlTemplate
-}
-
-func (n checkoutNotifications) BaseURL() string { return "https://example.com" }
-
-func (n checkoutNotifications) Notify(_ string, _ string, template services.HtmlTemplate, _ interface{}) error {
-	n.sent <- template
-	return nil
-}
-
 func TestCheckoutOnDeliveryStatus(t *testing.T) {
 	for _, role := range []types.Role{types.RoleGuest, types.RoleUser, types.RoleMember, types.RoleStaff, types.RoleAdmin} {
 		user := &types.User{ID: "user-1", Role: role}
@@ -105,10 +101,10 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 		}
 		t.Run(string(role), func(t *testing.T) {
 			orders, cart := new(MockOrderService), new(MockCartService)
-			notifications := checkoutNotifications{sent: make(chan services.HtmlTemplate, 1)}
+			orders.sent = make(chan services.HtmlTemplate, 1)
 			h := &OrderRoutes{
 				config: types.PaymentOptions{OnDelivery: true}, orderService: orders,
-				cartService: cart, userService: checkoutUsers{}, notificationService: notifications,
+				cartService: cart, userService: checkoutUsers{},
 			}
 			orders.On("GetOrderByIDAndUser", mock.Anything, "order-1").Return(types.Order{
 				ID: "order-1", UserID: "user-1", Status: utilities.Ptr(types.OrderDraft),
@@ -129,7 +125,7 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 				template = services.NotifyOrderRequest
 			}
 			select {
-			case got := <-notifications.sent:
+			case got := <-orders.sent:
 				require.Equal(t, template, got)
 			case <-time.After(time.Second):
 				t.Fatal("notification not sent")

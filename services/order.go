@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"net/http"
 
 	"github.com/dgyurics/marketly/repositories"
 	"github.com/dgyurics/marketly/types"
@@ -12,6 +11,7 @@ import (
 )
 
 type OrderService interface {
+	NotifyOrder(to, subject string, template HtmlTemplate, order types.Order) error
 	CreateOrder(ctx context.Context, order *types.Order) error
 	UpdateOrder(ctx context.Context, order *types.Order) error
 	GetOrderByIDAndUser(ctx context.Context, orderID string) (types.Order, error)
@@ -21,24 +21,12 @@ type OrderService interface {
 }
 
 type orderService struct {
-	httpClient     *http.Client
-	orderRepo      repositories.OrderRepository
-	cartRepo       repositories.CartRepository
-	paymentService PaymentService
+	orderRepo           repositories.OrderRepository
+	notificationService NotificationService
 }
 
-func NewOrderService(
-	httpClient *http.Client,
-	orderRepo repositories.OrderRepository,
-	cartRepo repositories.CartRepository,
-	paymentService PaymentService,
-) OrderService {
-	return &orderService{
-		orderRepo:      orderRepo,
-		cartRepo:       cartRepo,
-		httpClient:     httpClient,
-		paymentService: paymentService,
-	}
+func NewOrderService(orderRepo repositories.OrderRepository, notificationService NotificationService) OrderService {
+	return &orderService{orderRepo: orderRepo, notificationService: notificationService}
 }
 
 func (os *orderService) GetOrders(ctx context.Context, page, limit int) ([]types.Order, error) {
@@ -77,18 +65,18 @@ func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) 
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
 }
 
-func NotifyOrder(notificationService NotificationService, to, subject string, template HtmlTemplate, order types.Order) error {
+func (os *orderService) NotifyOrder(to, subject string, template HtmlTemplate, order types.Order) error {
 	path := "orders"
 	if template == NotifyOrderRecv {
 		path = "admin/orders"
 	}
-	detailsLink := fmt.Sprintf("%s/%s/%s", notificationService.BaseURL(), path, order.ID)
+	detailsLink := fmt.Sprintf("%s/%s/%s", os.notificationService.BaseURL(), path, order.ID)
 	data := map[string]string{
 		"Status":      string(*order.Status),
 		"DetailsLink": detailsLink,
 	}
 
-	if err := notificationService.Notify(to, subject, template, data); err != nil {
+	if err := os.notificationService.Notify(to, subject, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
 		return err
 	}
