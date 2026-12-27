@@ -15,13 +15,12 @@ import (
 
 type OrderRoutes struct {
 	router
-	config              types.PaymentOptions
-	orderService        services.OrderService
-	taxService          services.TaxService
-	paymentService      services.PaymentService
-	cartService         services.CartService
-	addressService      services.AddressService
-	notificationService services.NotificationService
+	config         types.PaymentOptions
+	orderService   services.OrderService
+	taxService     services.TaxService
+	paymentService services.PaymentService
+	cartService    services.CartService
+	addressService services.AddressService
 }
 
 func NewOrderRoutes(
@@ -31,17 +30,15 @@ func NewOrderRoutes(
 	paymentService services.PaymentService,
 	cartService services.CartService,
 	addressService services.AddressService,
-	notificationService services.NotificationService,
 	router router) *OrderRoutes {
 	return &OrderRoutes{
-		router:              router,
-		config:              config,
-		orderService:        orderService,
-		taxService:          taxService,
-		paymentService:      paymentService,
-		cartService:         cartService,
-		addressService:      addressService,
-		notificationService: notificationService,
+		router:         router,
+		config:         config,
+		orderService:   orderService,
+		taxService:     taxService,
+		paymentService: paymentService,
+		cartService:    cartService,
+		addressService: addressService,
 	}
 }
 
@@ -120,8 +117,6 @@ func (h *OrderRoutes) UpdateOrder(w http.ResponseWriter, r *http.Request) {
 		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
 		return
 	}
-
-	go h.notificationService.NotifyOrder(order.UserID, services.SubjectOrderUpdate, services.NotifyOrderUpdate, order)
 
 	u.RespondWithJSON(w, http.StatusOK, order)
 }
