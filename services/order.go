@@ -57,7 +57,7 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
-	os.notifyCheckout(ctx, previous, *order)
+	go os.notifyCheckout(*previous.Status, *order)
 	return nil
 }
 
@@ -73,9 +73,9 @@ func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) 
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
 }
 
-func (os *orderService) notifyCheckout(ctx context.Context, previous types.Order, order types.Order) {
+func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order types.Order) {
 	// Only pay-on-delivery checkout sends notifications here; Stripe waits for payment.
-	if previous.Status == nil || *previous.Status != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery {
+	if previousStatus != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery || order.Status == nil {
 		return
 	}
 
@@ -83,25 +83,25 @@ func (os *orderService) notifyCheckout(ctx context.Context, previous types.Order
 	if *order.Status == types.OrderRequested {
 		template = NotifyOrderRequest
 	}
-	go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", order)
-	admins, err := os.userService.GetAllAdmins(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-		return
-	}
-	for _, admin := range admins {
-		go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", order)
-	}
-}
-
-func (os *orderService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) error {
 	data := map[string]string{
 		"Status":      string(*order.Status),
-		"DetailsLink": fmt.Sprintf("%s/%s/%s", os.notificationService.BaseURL(), path, order.ID),
+		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.notificationService.BaseURL(), order.ID),
 	}
-	if err := os.notificationService.Notify(to, subject, template, data); err != nil {
+	if err := os.notificationService.Notify(order.UserID, SubjectOrderConf, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
-		return err
 	}
-	return nil
+	admins, err := os.userService.GetAllAdmins(context.Background())
+	if err != nil {
+		slog.Error("Failed to load admins for order notification", "order_id", order.ID, "error", err)
+		return
+	}
+	data = map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": fmt.Sprintf("%s/admin/orders/%s", os.notificationService.BaseURL(), order.ID),
+	}
+	for _, admin := range admins {
+		if err := os.notificationService.Notify(admin.ID, SubjectOrderRecv, NotifyOrderRecv, data); err != nil {
+			slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", admin.ID, "error", err)
+		}
+	}
 }
