@@ -41,15 +41,13 @@
             <span v-if="cartStore.hasItems" class="cart-count">{{ cartStore.totalQuantity }}</span>
           </router-link>
           <router-link
-            v-if="authStore.hasMinimumRole('user') || inboxStore.conversations.length > 0"
+            v-if="inboxStore.unreadCount > 0"
             to="/inbox"
             :tabindex="0"
             class="inbox-link"
           >
-            <EnvelopeIcon class="icon" />
-            <span v-if="inboxStore.unreadCount > 0" class="inbox-count">{{
-              inboxStore.unreadCount
-            }}</span>
+            <BellIcon class="icon" />
+            <span class="inbox-count">{{ inboxStore.unreadCount }}</span>
           </router-link>
           <router-link to="/auth" :tabindex="0">
             <UserIcon class="icon" />
@@ -76,16 +74,15 @@
 </template>
 
 <script setup lang="ts">
-import { Bars3Icon, EnvelopeIcon, ShoppingBagIcon, UserIcon } from '@heroicons/vue/24/outline'
+import { Bars3Icon, ShoppingBagIcon, UserIcon } from '@heroicons/vue/24/outline'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
+import BellIcon from '@/components/BellIcon.vue'
 import { getCategories } from '@/services/api'
-import { useAuthStore } from '@/store/auth'
 import { useCartStore } from '@/store/cart'
 import { useInboxStore } from '@/store/inbox'
 import type { Category } from '@/types'
 
-const authStore = useAuthStore()
 const cartStore = useCartStore()
 const inboxStore = useInboxStore()
 const categories = ref<Category[]>([])

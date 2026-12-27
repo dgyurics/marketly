@@ -33,34 +33,51 @@ import (
 // }
 
 type EmailService interface {
-	Send(email *types.Email) error
+	SendEmail(to, subject string, template HtmlTemplate, data interface{}) error
 }
 
 type emailService struct {
-	enabled  bool
-	host     string
-	port     int
-	username string
-	password string
-	useTLS   bool
-	from     string
-	fromName string
+	templateService TemplateService
+	enabled         bool
+	host            string
+	port            int
+	username        string
+	password        string
+	useTLS          bool
+	from            string
+	fromName        string
 }
 
-func NewEmailService(config types.EmailConfig) EmailService {
+func NewEmailService(config types.EmailConfig, templateService TemplateService) EmailService {
 	return &emailService{
-		enabled:  config.Enabled,
-		host:     config.Host,
-		port:     config.Port,
-		username: config.Username,
-		password: config.Password,
-		useTLS:   config.UseTLS,
-		from:     config.From,
-		fromName: config.FromName,
+		templateService: templateService,
+		enabled:         config.Enabled,
+		host:            config.Host,
+		port:            config.Port,
+		username:        config.Username,
+		password:        config.Password,
+		useTLS:          config.UseTLS,
+		from:            config.From,
+		fromName:        config.FromName,
 	}
 }
 
-func (s *emailService) Send(email *types.Email) error {
+func (s *emailService) SendEmail(to, subject string, template HtmlTemplate, data interface{}) error {
+	htmlBody, err := s.templateService.RenderHtmlToString(template, data)
+	if err != nil {
+		slog.Error("Error loading email template: ", "template", template, "error", err)
+		return err
+	}
+	email := &types.Email{
+		To:      []string{to},
+		Subject: subject,
+		Body:    htmlBody,
+		IsHTML:  true,
+	}
+	return s.send(email)
+}
+
+func (s *emailService) send(email *types.Email) error {
 	if !s.enabled {
 		slog.Warn("Email service is disabled; skipping email send", "to", email.To, "subject", email.Subject)
 		return nil

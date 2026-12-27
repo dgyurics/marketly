@@ -23,10 +23,11 @@ type orderService struct {
 	orderRepo           repositories.OrderRepository
 	userService         UserService
 	notificationService NotificationService
+	baseURL             string
 }
 
-func NewOrderService(orderRepo repositories.OrderRepository, userService UserService, notificationService NotificationService) OrderService {
-	return &orderService{orderRepo: orderRepo, userService: userService, notificationService: notificationService}
+func NewOrderService(orderRepo repositories.OrderRepository, userService UserService, notificationService NotificationService, baseURL string) OrderService {
+	return &orderService{orderRepo: orderRepo, userService: userService, notificationService: notificationService, baseURL: baseURL}
 }
 
 func (os *orderService) GetOrders(ctx context.Context, page, limit int) ([]types.Order, error) {
@@ -85,9 +86,9 @@ func (os *orderService) notifyOrderUpdate(order types.Order) {
 	}
 	data := map[string]string{
 		"Status":      string(*order.Status),
-		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.notificationService.BaseURL(), order.ID),
+		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.baseURL, order.ID),
 	}
-	if err := os.notificationService.Notify(order.UserID, SubjectOrderUpdate, NotifyOrderUpdate, data); err != nil {
+	if err := os.notificationService.CreateNotification(order.UserID, SubjectOrderUpdate, NotifyOrderUpdate, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
 	}
 }
@@ -113,9 +114,9 @@ func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order t
 	}
 	data := map[string]string{
 		"Status":      string(*order.Status),
-		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.notificationService.BaseURL(), order.ID),
+		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.baseURL, order.ID),
 	}
-	if err := os.notificationService.Notify(order.UserID, SubjectOrderConf, template, data); err != nil {
+	if err := os.notificationService.CreateNotification(order.UserID, SubjectOrderConf, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
 	}
 	os.notifyCheckoutAdmins(order)
@@ -130,10 +131,10 @@ func (os *orderService) notifyCheckoutAdmins(order types.Order) {
 	}
 	data := map[string]string{
 		"Status":      string(*order.Status),
-		"DetailsLink": fmt.Sprintf("%s/admin/orders/%s", os.notificationService.BaseURL(), order.ID),
+		"DetailsLink": fmt.Sprintf("%s/admin/orders/%s", os.baseURL, order.ID),
 	}
 	for _, admin := range admins {
-		if err := os.notificationService.Notify(admin.ID, SubjectOrderRecv, NotifyOrderRecv, data); err != nil {
+		if err := os.notificationService.CreateNotification(admin.ID, SubjectOrderRecv, NotifyOrderRecv, data); err != nil {
 			slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", admin.ID, "error", err)
 		}
 	}

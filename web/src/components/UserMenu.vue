@@ -8,7 +8,7 @@
           {{
             isStaff
               ? 'Everything you need to keep things running.'
-              : 'Your details and conversations, in one place.'
+              : 'Your details and notifications, in one place.'
           }}
         </p>
       </div>
@@ -37,8 +37,8 @@
         <ChevronRightIcon class="link-arrow" />
       </router-link>
       <router-link to="/inbox" class="account-link">
-        <EnvelopeIcon class="link-icon" />
-        <span><strong>Inbox</strong><small>Messages and order updates</small></span>
+        <BellIcon class="link-icon" />
+        <span><strong>Notifications</strong><small>Order and offer updates</small></span>
         <ChevronRightIcon class="link-arrow" />
       </router-link>
     </nav>
@@ -57,7 +57,6 @@ import {
   BuildingStorefrontIcon,
   ChevronRightIcon,
   CubeIcon,
-  EnvelopeIcon,
   MapPinIcon,
   RectangleStackIcon,
   ShoppingBagIcon,
@@ -67,6 +66,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
+import BellIcon from '@/components/BellIcon.vue'
 import { logout as apiLogout } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { useCartStore } from '@/store/cart'

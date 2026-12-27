@@ -21,7 +21,8 @@ type RegistrationRoutes struct {
 	registrationService services.RegistrationService
 	jwtService          services.JWTService
 	refreshService      services.RefreshService
-	notificationService services.NotificationService
+	emailService        services.EmailService
+	baseURL             string
 }
 
 func NewRegistrationRoutes(
@@ -29,7 +30,8 @@ func NewRegistrationRoutes(
 	registrationService services.RegistrationService,
 	jwtService services.JWTService,
 	refreshService services.RefreshService,
-	notificationService services.NotificationService,
+	emailService services.EmailService,
+	baseURL string,
 	router router) *RegistrationRoutes {
 	return &RegistrationRoutes{
 		router:              router,
@@ -37,7 +39,8 @@ func NewRegistrationRoutes(
 		registrationService: registrationService,
 		jwtService:          jwtService,
 		refreshService:      refreshService,
-		notificationService: notificationService,
+		emailService:        emailService,
+		baseURL:             baseURL,
 	}
 }
 
@@ -82,11 +85,11 @@ func (h *RegistrationRoutes) Register(w http.ResponseWriter, r *http.Request) {
 
 	// email customer email verification link
 	go func(email, code string) {
-		detailsLink := fmt.Sprintf("%s?registration-code=%s", h.notificationService.BaseURL(), url.QueryEscape(code))
+		detailsLink := fmt.Sprintf("%s?registration-code=%s", h.baseURL, url.QueryEscape(code))
 		data := map[string]string{
 			"DetailsLink": detailsLink,
 		}
-		if err := h.notificationService.SendEmail(email, services.SubjectEmailVerify, services.EmailVerification, data); err != nil {
+		if err := h.emailService.SendEmail(email, services.SubjectEmailVerify, services.EmailVerification, data); err != nil {
 			slog.Error("Error sending new user registration email: ", "email", email, "error", err)
 		}
 	}(*usr.Email, code)

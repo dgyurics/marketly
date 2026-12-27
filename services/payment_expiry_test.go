@@ -39,7 +39,7 @@ func TestCancelPaymentIntent(t *testing.T) {
 			defer server.Close()
 			config := types.PaymentConfig{}
 			config.Stripe.BaseURL = server.URL
-			service := NewPaymentService(server.Client(), config, nil, nil, nil, nil)
+			service := NewPaymentService(server.Client(), config, nil, nil, nil, nil, "")
 			err := service.CancelPaymentIntent(context.Background(), "pi_test")
 			if tc.wantError {
 				require.Error(t, err)

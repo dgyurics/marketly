@@ -1,0 +1,65 @@
+package routes
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/dgyurics/marketly/services"
+	"github.com/dgyurics/marketly/types"
+	u "github.com/dgyurics/marketly/utilities"
+)
+
+type NotificationRoutes struct {
+	router
+	notificationService services.NotificationService
+}
+
+func NewNotificationRoutes(notificationService services.NotificationService, router router) *NotificationRoutes {
+	return &NotificationRoutes{
+		router:              router,
+		notificationService: notificationService,
+	}
+}
+
+func (h *NotificationRoutes) GetNotifications(w http.ResponseWriter, r *http.Request) {
+	notifications, err := h.notificationService.GetNotifications(r.Context())
+	if err != nil {
+		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+	u.RespondWithJSON(w, http.StatusOK, notifications)
+}
+
+func (h *NotificationRoutes) RemoveNotification(w http.ResponseWriter, r *http.Request) {
+	notificationID := r.PathValue("id")
+	err := h.notificationService.RemoveNotification(r.Context(), notificationID)
+	if errors.Is(err, types.ErrNotFound) {
+		u.RespondWithError(w, r, http.StatusNotFound, err.Error())
+		return
+	}
+	if err != nil {
+		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	u.RespondSuccess(w)
+}
+
+func (h *NotificationRoutes) GetNotification(w http.ResponseWriter, r *http.Request) {
+	notification, err := h.notificationService.GetNotificationByID(r.Context(), r.PathValue("id"))
+	if errors.Is(err, types.ErrNotFound) {
+		u.RespondWithError(w, r, http.StatusNotFound, err.Error())
+		return
+	}
+	if err != nil {
+		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+	u.RespondWithJSON(w, http.StatusOK, notification)
+}
+
+func (h *NotificationRoutes) RegisterRoutes() {
+	h.mux.Handle("GET /notifications/{id}", h.secure(types.RoleGuest)(h.GetNotification))
+	h.mux.Handle("DELETE /notifications/{id}", h.secure(types.RoleGuest)(h.RemoveNotification))
+	h.mux.Handle("GET /notifications", h.secure(types.RoleGuest)(h.GetNotifications))
+}

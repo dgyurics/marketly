@@ -15,22 +15,25 @@ import (
 
 type PasswordRoutes struct {
 	router
-	passwordService     services.PasswordService
-	userService         services.UserService
-	notificationService services.NotificationService
+	passwordService services.PasswordService
+	userService     services.UserService
+	emailService    services.EmailService
+	baseURL         string
 }
 
 func NewPasswordRoutes(
 	passwordService services.PasswordService,
 	userService services.UserService,
-	notificationService services.NotificationService,
+	emailService services.EmailService,
+	baseURL string,
 	router router,
 ) *PasswordRoutes {
 	return &PasswordRoutes{
-		router:              router,
-		passwordService:     passwordService,
-		userService:         userService,
-		notificationService: notificationService,
+		router:          router,
+		passwordService: passwordService,
+		userService:     userService,
+		emailService:    emailService,
+		baseURL:         baseURL,
 	}
 }
 
@@ -75,9 +78,9 @@ func (h *PasswordRoutes) ResetPassword(w http.ResponseWriter, r *http.Request) {
 	// Send password reset email
 	go func(recEmail, code string) {
 		data := map[string]string{
-			"ResetLink": fmt.Sprintf("%s/auth/email/%s/password-reset/%s", h.notificationService.BaseURL(), recEmail, code),
+			"ResetLink": fmt.Sprintf("%s/auth/email/%s/password-reset/%s", h.baseURL, recEmail, code),
 		}
-		if err := h.notificationService.SendEmail(recEmail, services.SubjectPasswordReset, services.EmailPasswordReset, data); err != nil {
+		if err := h.emailService.SendEmail(recEmail, services.SubjectPasswordReset, services.EmailPasswordReset, data); err != nil {
 			slog.Error("Error sending password reset email: ", "error", err)
 		}
 	}(*usr.Email, code)
