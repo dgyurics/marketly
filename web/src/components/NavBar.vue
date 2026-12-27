@@ -47,9 +47,7 @@
             class="inbox-link"
           >
             <BellIcon class="icon" />
-            <span v-if="inboxStore.unreadCount > 0" class="inbox-count">{{
-              inboxStore.unreadCount
-            }}</span>
+            <span class="inbox-count">{{ inboxStore.unreadCount }}</span>
           </router-link>
           <router-link to="/auth" :tabindex="0">
             <UserIcon class="icon" />
@@ -81,12 +79,10 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import BellIcon from '@/components/BellIcon.vue'
 import { getCategories } from '@/services/api'
-import { useAuthStore } from '@/store/auth'
 import { useCartStore } from '@/store/cart'
 import { useInboxStore } from '@/store/inbox'
 import type { Category } from '@/types'
 
-const authStore = useAuthStore()
 const cartStore = useCartStore()
 const inboxStore = useInboxStore()
 const categories = ref<Category[]>([])
