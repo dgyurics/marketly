@@ -57,20 +57,22 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
-	if previous.Status != nil && *previous.Status == types.OrderDraft && order.PaymentMethod != nil && *order.PaymentMethod == types.PaymentMethodOnDelivery {
-		template := NotifyOrderConf
-		if *order.Status == types.OrderRequested {
-			template = NotifyOrderRequest
-		}
-		go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", *order)
-		admins, err := os.userService.GetAllAdmins(ctx)
-		if err != nil {
-			slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-			return nil
-		}
-		for _, admin := range admins {
-			go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", *order)
-		}
+	if previous.Status == nil || *previous.Status != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery {
+		return nil
+	}
+
+	template := NotifyOrderConf
+	if *order.Status == types.OrderRequested {
+		template = NotifyOrderRequest
+	}
+	go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", *order)
+	admins, err := os.userService.GetAllAdmins(ctx)
+	if err != nil {
+		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
+		return nil
+	}
+	for _, admin := range admins {
+		go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", *order)
 	}
 	return nil
 }
