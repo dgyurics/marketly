@@ -550,7 +550,7 @@ func (s *paymentService) notifyOrder(to, subject string, template HtmlTemplate, 
 		"Status":      string(*order.Status),
 		"DetailsLink": fmt.Sprintf("%s/%s/%s", s.baseURL, path, order.ID),
 	}
-	if err := s.notificationService.Notify(to, subject, template, data); err != nil {
+	if err := s.notificationService.CreateNotification(to, subject, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
 		return err
 	}

@@ -107,7 +107,7 @@ func (ps *offerService) notifyOffer(to, subject string, template HtmlTemplate, o
 		"DetailsLink": detailsLink,
 	}
 
-	if err := ps.notificationService.Notify(to, subject, template, data); err != nil {
+	if err := ps.notificationService.CreateNotification(to, subject, template, data); err != nil {
 		slog.Error("Error sending offer notification: ", "offer_id", offer.ID, "user_id", offer.UserID, "error", err)
 		return err
 	}

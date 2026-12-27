@@ -12,7 +12,7 @@ type NotificationService interface {
 	GetNotificationByID(ctx context.Context, notificationID string) (types.Notification, error)
 	GetNotifications(ctx context.Context) ([]types.Notification, error)
 	RemoveNotification(ctx context.Context, notificationID string) error
-	Notify(to, subject string, template HtmlTemplate, data interface{}) error
+	CreateNotification(to, subject string, template HtmlTemplate, data interface{}) error
 }
 
 type notificationService struct {
@@ -27,7 +27,7 @@ func NewNotificationService(templateService TemplateService, repo repositories.N
 	}
 }
 
-func (s *notificationService) Notify(to, subject string, template HtmlTemplate, data interface{}) error {
+func (s *notificationService) CreateNotification(to, subject string, template HtmlTemplate, data interface{}) error {
 	body, err := s.templateService.RenderHtmlToString(template, data)
 	if err != nil {
 		return err
