@@ -89,7 +89,9 @@ type checkoutNotifications struct {
 	sent chan services.HtmlTemplate
 }
 
-func (n checkoutNotifications) NotifyOrder(_ string, _ string, template services.HtmlTemplate, _ types.Order) error {
+func (n checkoutNotifications) BaseURL() string { return "https://example.com" }
+
+func (n checkoutNotifications) Notify(_ string, _ string, template services.HtmlTemplate, _ interface{}) error {
 	n.sent <- template
 	return nil
 }

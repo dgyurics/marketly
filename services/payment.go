@@ -405,7 +405,7 @@ func (s *paymentService) handlePaymentIntentSucceeded(ctx context.Context, pi *s
 
 	slog.InfoContext(ctx, "Order marked as paid", "order_id", order.ID, "payment_intent_id", pi.ID)
 
-	go s.notificationService.NotifyOrder(order.UserID, SubjectOrderConf, NotifyOrderConf, order)
+	go NotifyOrder(s.notificationService, order.UserID, SubjectOrderConf, NotifyOrderConf, order)
 
 	admins, err := s.userService.GetAllAdmins(ctx)
 	if err != nil {
@@ -413,7 +413,7 @@ func (s *paymentService) handlePaymentIntentSucceeded(ctx context.Context, pi *s
 		return nil
 	}
 	for _, admin := range admins {
-		go s.notificationService.NotifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, order)
+		go NotifyOrder(s.notificationService, admin.ID, SubjectOrderRecv, NotifyOrderRecv, order)
 	}
 
 	if err := s.cartRepo.RemoveItems(ctx, order.UserID); err != nil {

@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 
@@ -74,4 +75,23 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
+}
+
+func NotifyOrder(notificationService NotificationService, to, subject string, template HtmlTemplate, order types.Order) error {
+	path := "orders"
+	if template == NotifyOrderRecv {
+		path = "admin/orders"
+	}
+	detailsLink := fmt.Sprintf("%s/%s/%s", notificationService.BaseURL(), path, order.ID)
+	data := map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": detailsLink,
+	}
+
+	if err := notificationService.Notify(to, subject, template, data); err != nil {
+		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
+		return err
+	}
+
+	return nil
 }

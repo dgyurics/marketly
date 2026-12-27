@@ -125,7 +125,7 @@ func (h *OrderRoutes) UpdateOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go h.notificationService.NotifyOrder(order.UserID, services.SubjectOrderUpdate, services.NotifyOrderUpdate, order)
+	go services.NotifyOrder(h.notificationService, order.UserID, services.SubjectOrderUpdate, services.NotifyOrderUpdate, order)
 
 	u.RespondWithJSON(w, http.StatusOK, order)
 }
@@ -135,7 +135,7 @@ func (h *OrderRoutes) notifyOrderCreated(ctx context.Context, order types.Order)
 	if *order.Status == types.OrderRequested {
 		template = services.NotifyOrderRequest
 	}
-	go h.notificationService.NotifyOrder(order.UserID, services.SubjectOrderConf, template, order)
+	go services.NotifyOrder(h.notificationService, order.UserID, services.SubjectOrderConf, template, order)
 
 	admins, err := h.userService.GetAllAdmins(ctx)
 	if err != nil {
@@ -143,7 +143,7 @@ func (h *OrderRoutes) notifyOrderCreated(ctx context.Context, order types.Order)
 		return
 	}
 	for _, admin := range admins {
-		go h.notificationService.NotifyOrder(admin.ID, services.SubjectOrderRecv, services.NotifyOrderRecv, order)
+		go services.NotifyOrder(h.notificationService, admin.ID, services.SubjectOrderRecv, services.NotifyOrderRecv, order)
 	}
 }
 
