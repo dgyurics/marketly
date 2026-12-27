@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"fmt"
+	"log/slog"
 
 	"github.com/dgyurics/marketly/repositories"
 	"github.com/dgyurics/marketly/types"
@@ -54,12 +56,12 @@ func (ps *offerService) CreateOffer(ctx context.Context, offer *types.Offer) (er
 	}
 
 	// notify user that offer has been received
-	go ps.notificationService.NotifyOffer(offer.UserID, SubjectOfferConf, NotifyOfferConf, *offer)
+	go ps.notifyOffer(offer.UserID, SubjectOfferConf, NotifyOfferConf, *offer)
 
 	// notify admin(s) that an offer has been received
 	admins, _ := ps.userService.GetAllAdmins(context.Background())
 	for _, admin := range admins {
-		go ps.notificationService.NotifyOffer(admin.ID, SubjectOfferRecv, NotifyOfferRecv, *offer)
+		go ps.notifyOffer(admin.ID, SubjectOfferRecv, NotifyOfferRecv, *offer)
 	}
 
 	return nil
@@ -70,7 +72,7 @@ func (ps *offerService) UpdateOffer(ctx context.Context, offer *types.Offer) err
 		return err
 	}
 
-	go ps.notificationService.NotifyOffer(offer.UserID, SubjectOfferUpdate, NotifyOfferUpdate, *offer)
+	go ps.notifyOffer(offer.UserID, SubjectOfferUpdate, NotifyOfferUpdate, *offer)
 
 	return nil
 }
@@ -89,4 +91,23 @@ func (ps *offerService) GetOfferByID(ctx context.Context, id string) (types.Offe
 
 func (ps *offerService) GetOffers(ctx context.Context) ([]types.Offer, error) {
 	return ps.repoOffer.GetOffers(ctx)
+}
+
+func (ps *offerService) notifyOffer(to, subject string, template HtmlTemplate, offer types.Offer) error {
+	path := "offers"
+	if template == NotifyOfferRecv {
+		path = "admin/offers"
+	}
+	detailsLink := fmt.Sprintf("%s/%s/%s", ps.notificationService.BaseURL(), path, offer.ID)
+	data := map[string]string{
+		"Status":      string(offer.Status),
+		"DetailsLink": detailsLink,
+	}
+
+	if err := ps.notificationService.Notify(to, subject, template, data); err != nil {
+		slog.Error("Error sending offer notification: ", "offer_id", offer.ID, "user_id", offer.UserID, "error", err)
+		return err
+	}
+
+	return nil
 }
