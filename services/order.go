@@ -57,24 +57,7 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
-	// Only pay-on-delivery checkout sends notifications here; Stripe waits for payment.
-	if previous.Status == nil || *previous.Status != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery {
-		return nil
-	}
-
-	template := NotifyOrderConf
-	if *order.Status == types.OrderRequested {
-		template = NotifyOrderRequest
-	}
-	go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", *order)
-	admins, err := os.userService.GetAllAdmins(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-		return nil
-	}
-	for _, admin := range admins {
-		go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", *order)
-	}
+	os.notifyCheckout(ctx, previous, *order)
 	return nil
 }
 
@@ -88,6 +71,27 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
+}
+
+func (os *orderService) notifyCheckout(ctx context.Context, previous types.Order, order types.Order) {
+	// Only pay-on-delivery checkout sends notifications here; Stripe waits for payment.
+	if previous.Status == nil || *previous.Status != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery {
+		return
+	}
+
+	template := NotifyOrderConf
+	if *order.Status == types.OrderRequested {
+		template = NotifyOrderRequest
+	}
+	go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", order)
+	admins, err := os.userService.GetAllAdmins(ctx)
+	if err != nil {
+		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
+		return
+	}
+	for _, admin := range admins {
+		go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", order)
+	}
 }
 
 func (os *orderService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) error {
