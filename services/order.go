@@ -90,12 +90,16 @@ func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order t
 	if err := os.notificationService.Notify(order.UserID, SubjectOrderConf, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
 	}
+	os.notifyCheckoutAdmins(order)
+}
+
+func (os *orderService) notifyCheckoutAdmins(order types.Order) {
 	admins, err := os.userService.GetAllAdmins(context.Background())
 	if err != nil {
 		slog.Error("Failed to load admins for order notification", "order_id", order.ID, "error", err)
 		return
 	}
-	data = map[string]string{
+	data := map[string]string{
 		"Status":      string(*order.Status),
 		"DetailsLink": fmt.Sprintf("%s/admin/orders/%s", os.notificationService.BaseURL(), order.ID),
 	}
