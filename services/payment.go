@@ -405,7 +405,7 @@ func (s *paymentService) handlePaymentIntentSucceeded(ctx context.Context, pi *s
 
 	slog.InfoContext(ctx, "Order marked as paid", "order_id", order.ID, "payment_intent_id", pi.ID)
 
-	go s.notificationService.NotifyOrder(order.UserID, SubjectOrderConf, NotifyOrderConf, order)
+	go s.notifyOrder(order.UserID, SubjectOrderConf, NotifyOrderConf, "orders", order)
 
 	admins, err := s.userService.GetAllAdmins(ctx)
 	if err != nil {
@@ -413,7 +413,7 @@ func (s *paymentService) handlePaymentIntentSucceeded(ctx context.Context, pi *s
 		return nil
 	}
 	for _, admin := range admins {
-		go s.notificationService.NotifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, order)
+		go s.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", order)
 	}
 
 	if err := s.cartRepo.RemoveItems(ctx, order.UserID); err != nil {
@@ -540,4 +540,16 @@ func unixTimestampToTime(timestamp string) (time.Time, error) {
 		return time.Time{}, err
 	}
 	return time.Unix(seconds, 0), nil
+}
+
+func (s *paymentService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) error {
+	data := map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": fmt.Sprintf("%s/%s/%s", s.notificationService.BaseURL(), path, order.ID),
+	}
+	if err := s.notificationService.Notify(to, subject, template, data); err != nil {
+		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
+		return err
+	}
+	return nil
 }
