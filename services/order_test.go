@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/dgyurics/marketly/types"
 	"github.com/stretchr/testify/mock"
@@ -139,4 +140,61 @@ func (m *mockOrderRepo) GetOrders(ctx context.Context, page, limit int) ([]types
 func (m *mockOrderRepo) CreateOrder(ctx context.Context, order *types.Order) error {
 	args := m.Called(ctx, order)
 	return args.Error(0)
+}
+
+type orderTestUsers struct{ UserService }
+
+func (orderTestUsers) GetAllAdmins(context.Context) ([]types.User, error) {
+	return []types.User{{ID: "admin"}}, nil
+}
+
+type orderTestNotification struct {
+	to       string
+	template HtmlTemplate
+	data     map[string]string
+}
+
+type orderTestNotifications struct {
+	NotificationService
+	sent chan orderTestNotification
+}
+
+func (orderTestNotifications) BaseURL() string { return "https://example.com" }
+
+func (n orderTestNotifications) Notify(to, _ string, template HtmlTemplate, data interface{}) error {
+	n.sent <- orderTestNotification{to: to, template: template, data: data.(map[string]string)}
+	return nil
+}
+
+func TestNotifyOrderCreated(t *testing.T) {
+	for _, tc := range []struct {
+		status   types.OrderStatus
+		template HtmlTemplate
+	}{
+		{types.OrderRequested, NotifyOrderRequest},
+		{types.OrderPending, NotifyOrderConf},
+		{types.OrderPaid, NotifyOrderConf},
+	} {
+		t.Run(string(tc.status), func(t *testing.T) {
+			notifications := orderTestNotifications{sent: make(chan orderTestNotification, 2)}
+			service := &orderService{userService: orderTestUsers{}, notificationService: notifications}
+			order := types.Order{ID: "123", UserID: "customer", Status: &tc.status}
+			if err := service.NotifyOrderCreated(context.Background(), order); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < 2; i++ {
+				select {
+				case notification := <-notifications.sent:
+					if notification.to == "customer" && (notification.template != tc.template || notification.data["DetailsLink"] != "https://example.com/orders/123") {
+						t.Fatalf("unexpected customer notification: %+v", notification)
+					}
+					if notification.to == "admin" && (notification.template != NotifyOrderRecv || notification.data["DetailsLink"] != "https://example.com/admin/orders/123") {
+						t.Fatalf("unexpected admin notification: %+v", notification)
+					}
+				case <-time.After(time.Second):
+					t.Fatal("notification not sent")
+				}
+			}
+		})
+	}
 }

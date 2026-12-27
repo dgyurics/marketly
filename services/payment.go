@@ -37,7 +37,6 @@ type paymentService struct {
 	client       *http.Client
 	config       types.PaymentConfig
 	orderService OrderService
-	userService  UserService
 	orderRepo    repositories.OrderRepository
 	cartRepo     repositories.CartRepository
 }
@@ -46,14 +45,12 @@ func NewPaymentService(
 	client *http.Client,
 	config types.PaymentConfig,
 	orderService OrderService,
-	userService UserService,
 	orderRepo repositories.OrderRepository,
 	cartRepo repositories.CartRepository) PaymentService {
 	return &paymentService{
 		client:       client,
 		config:       config,
 		orderService: orderService,
-		userService:  userService,
 		orderRepo:    orderRepo,
 		cartRepo:     cartRepo,
 	}
@@ -405,15 +402,8 @@ func (s *paymentService) handlePaymentIntentSucceeded(ctx context.Context, pi *s
 
 	slog.InfoContext(ctx, "Order marked as paid", "order_id", order.ID, "payment_intent_id", pi.ID)
 
-	go s.orderService.NotifyOrder(order.UserID, SubjectOrderConf, NotifyOrderConf, order)
-
-	admins, err := s.userService.GetAllAdmins(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
+	if err := s.orderService.NotifyOrderCreated(ctx, order); err != nil {
 		return nil
-	}
-	for _, admin := range admins {
-		go s.orderService.NotifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, order)
 	}
 
 	if err := s.cartRepo.RemoveItems(ctx, order.UserID); err != nil {

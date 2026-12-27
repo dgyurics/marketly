@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -22,7 +21,6 @@ type OrderRoutes struct {
 	paymentService services.PaymentService
 	cartService    services.CartService
 	addressService services.AddressService
-	userService    services.UserService
 }
 
 func NewOrderRoutes(
@@ -32,7 +30,6 @@ func NewOrderRoutes(
 	paymentService services.PaymentService,
 	cartService services.CartService,
 	addressService services.AddressService,
-	userService services.UserService,
 	router router) *OrderRoutes {
 	return &OrderRoutes{
 		router:         router,
@@ -42,7 +39,6 @@ func NewOrderRoutes(
 		paymentService: paymentService,
 		cartService:    cartService,
 		addressService: addressService,
-		userService:    userService,
 	}
 }
 
@@ -108,7 +104,7 @@ func (h *OrderRoutes) UpdateOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.orderService.UpdateOrder(r.Context(), &order)
+	err := h.orderService.UpdateOrderAndNotify(r.Context(), &order)
 	if errors.Is(err, types.ErrConstraintViolation) {
 		u.RespondWithError(w, r, http.StatusConflict, "order status cannot be changed")
 		return
@@ -122,26 +118,7 @@ func (h *OrderRoutes) UpdateOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go h.orderService.NotifyOrder(order.UserID, services.SubjectOrderUpdate, services.NotifyOrderUpdate, order)
-
 	u.RespondWithJSON(w, http.StatusOK, order)
-}
-
-func (h *OrderRoutes) notifyOrderCreated(ctx context.Context, order types.Order) {
-	template := services.NotifyOrderConf
-	if *order.Status == types.OrderRequested {
-		template = services.NotifyOrderRequest
-	}
-	go h.orderService.NotifyOrder(order.UserID, services.SubjectOrderConf, template, order)
-
-	admins, err := h.userService.GetAllAdmins(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-		return
-	}
-	for _, admin := range admins {
-		go h.orderService.NotifyOrder(admin.ID, services.SubjectOrderRecv, services.NotifyOrderRecv, order)
-	}
 }
 
 // populateOrderFromCart builds the order items from the cart and calculates
@@ -334,7 +311,7 @@ func (h *OrderRoutes) CheckoutOnDelivery(w http.ResponseWriter, r *http.Request)
 		order.Status = u.Ptr(types.OrderPending)
 	}
 
-	err = h.orderService.UpdateOrder(r.Context(), &order)
+	err = h.orderService.ConfirmOrder(r.Context(), &order)
 	if errors.Is(err, types.ErrConstraintViolation) {
 		u.RespondWithError(w, r, http.StatusConflict, "order is not open")
 		return
@@ -347,9 +324,6 @@ func (h *OrderRoutes) CheckoutOnDelivery(w http.ResponseWriter, r *http.Request)
 		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
 		return
 	}
-
-	// No payment webhook will fire for this flow, so notify and clear here.
-	h.notifyOrderCreated(r.Context(), order)
 
 	if err := h.cartService.RemoveItems(r.Context()); err != nil {
 		slog.WarnContext(r.Context(), "Error clearing cart", "user_id", order.UserID)

@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
 	"github.com/dgyurics/marketly/services"
 	"github.com/dgyurics/marketly/utilities"
@@ -17,14 +16,18 @@ import (
 
 type MockOrderService struct {
 	mock.Mock
-	sent chan services.HtmlTemplate
 }
 
-func (m *MockOrderService) NotifyOrder(_ string, _ string, template services.HtmlTemplate, _ types.Order) error {
-	if m.sent != nil {
-		m.sent <- template
-	}
-	return nil
+func (m *MockOrderService) UpdateOrderAndNotify(ctx context.Context, order *types.Order) error {
+	return m.Called(ctx, order).Error(0)
+}
+
+func (m *MockOrderService) ConfirmOrder(ctx context.Context, order *types.Order) error {
+	return m.Called(ctx, order).Error(0)
+}
+
+func (m *MockOrderService) NotifyOrderCreated(ctx context.Context, order types.Order) error {
+	return m.Called(ctx, order).Error(0)
 }
 
 func TestPopulateOrderFromCartUsesProductPrice(t *testing.T) {
@@ -86,12 +89,6 @@ func (m *MockOrderService) GetOrderByIDAndUser(ctx context.Context, orderID stri
 	return args.Get(0).(types.Order), args.Error(1)
 }
 
-type checkoutUsers struct{ services.UserService }
-
-func (checkoutUsers) GetAllAdmins(context.Context) ([]types.User, error) {
-	return nil, nil
-}
-
 func TestCheckoutOnDeliveryStatus(t *testing.T) {
 	for _, role := range []types.Role{types.RoleGuest, types.RoleUser, types.RoleMember, types.RoleStaff, types.RoleAdmin} {
 		user := &types.User{ID: "user-1", Role: role}
@@ -101,15 +98,14 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 		}
 		t.Run(string(role), func(t *testing.T) {
 			orders, cart := new(MockOrderService), new(MockCartService)
-			orders.sent = make(chan services.HtmlTemplate, 1)
 			h := &OrderRoutes{
 				config: types.PaymentOptions{OnDelivery: true}, orderService: orders,
-				cartService: cart, userService: checkoutUsers{},
+				cartService: cart,
 			}
 			orders.On("GetOrderByIDAndUser", mock.Anything, "order-1").Return(types.Order{
 				ID: "order-1", UserID: "user-1", Status: utilities.Ptr(types.OrderDraft),
 			}, nil).Once()
-			orders.On("UpdateOrder", mock.Anything, mock.MatchedBy(func(order *types.Order) bool {
+			orders.On("ConfirmOrder", mock.Anything, mock.MatchedBy(func(order *types.Order) bool {
 				return order.ID == "order-1" && *order.Status == status && *order.PaymentMethod == types.PaymentMethodOnDelivery
 			})).Return(nil).Once()
 			cart.On("RemoveItems", mock.Anything).Return(nil).Once()
@@ -120,16 +116,6 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 			h.CheckoutOnDelivery(w, r)
 			require.Equal(t, http.StatusOK, w.Code)
 			require.JSONEq(t, `{"order_id":"order-1"}`, w.Body.String())
-			template := services.NotifyOrderConf
-			if status == types.OrderRequested {
-				template = services.NotifyOrderRequest
-			}
-			select {
-			case got := <-orders.sent:
-				require.Equal(t, template, got)
-			case <-time.After(time.Second):
-				t.Fatal("notification not sent")
-			}
 			orders.AssertExpectations(t)
 			cart.AssertExpectations(t)
 		})

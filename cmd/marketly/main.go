@@ -106,7 +106,7 @@ func initializeServer(config types.Config, services servicesContainer) *http.Ser
 		routes.NewConversationRoutes(services.Conversation, baseRouter),
 		routes.NewHealthRoutes(baseRouter),
 		routes.NewImageRoutes(services.Image, services.ImageTransform, services.Product, config.Image, baseRouter),
-		routes.NewOrderRoutes(config.AppMetadata.PaymentOptions, services.Order, services.Tax, services.Payment, services.Cart, services.Address, services.User, baseRouter),
+		routes.NewOrderRoutes(config.AppMetadata.PaymentOptions, services.Order, services.Tax, services.Payment, services.Cart, services.Address, baseRouter),
 		routes.NewPasswordRoutes(services.Password, services.User, services.Notification, baseRouter),
 		routes.NewPaymentRoutes(services.Payment, services.Cart, config.AppMetadata, baseRouter),
 		routes.NewProductRoutes(services.Product, services.Assistant, baseRouter),
@@ -166,8 +166,8 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 	categoryService := services.NewCategoryService(categoryRepository)
 	productService := services.NewProductService(productRepository)
 	cartService := services.NewCartService(cartRepository, userRepository)
-	orderService := services.NewOrderService(orderRepository, notificationService)
-	paymentService := services.NewPaymentService(httpClient, config.Payment, orderService, userService, orderRepository, cartRepository)
+	orderService := services.NewOrderService(orderRepository, userService, notificationService)
+	paymentService := services.NewPaymentService(httpClient, config.Payment, orderService, orderRepository, cartRepository)
 	scheduleService := services.NewScheduleService(db, paymentService)
 	imageService := services.NewImageService(imageRepository, config.Image)
 	imageTransformService := services.NewImageTransformService(httpClient, config.ImageTransform)
