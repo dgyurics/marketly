@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -20,34 +19,6 @@ func NewNotificationRoutes(notificationService services.NotificationService, rou
 		router:              router,
 		notificationService: notificationService,
 	}
-}
-
-func (h *NotificationRoutes) CreateNotification(w http.ResponseWriter, r *http.Request) {
-	var notification types.Notification
-	if err := json.NewDecoder(r.Body).Decode(&notification); err != nil {
-		u.RespondWithError(w, r, http.StatusBadRequest, "error decoding request payload")
-		return
-	}
-
-	if notification.Subject == "" {
-		u.RespondWithError(w, r, http.StatusBadRequest, "subject required")
-		return
-	}
-	if notification.Body == "" {
-		u.RespondWithError(w, r, http.StatusBadRequest, "body required")
-		return
-	}
-	if notification.RecipientID == "" {
-		u.RespondWithError(w, r, http.StatusBadRequest, "recipient required")
-		return
-	}
-
-	if err := h.notificationService.CreateNotification(r.Context(), &notification); err != nil {
-		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
-		return
-	}
-
-	u.RespondWithJSON(w, http.StatusCreated, notification)
 }
 
 func (h *NotificationRoutes) GetNotifications(w http.ResponseWriter, r *http.Request) {
@@ -101,7 +72,6 @@ func (h *NotificationRoutes) GetNotification(w http.ResponseWriter, r *http.Requ
 }
 
 func (h *NotificationRoutes) RegisterRoutes() {
-	h.mux.Handle("POST /notifications", h.secure(types.RoleStaff)(h.CreateNotification))
 	h.mux.Handle("GET /notifications/{id}", h.secure(types.RoleGuest)(h.GetNotification))
 	h.mux.Handle("DELETE /notifications/{id}", h.secure(types.RoleGuest)(h.RemoveNotification))
 	h.mux.Handle("GET /notifications/{id}/admin", h.secure(types.RoleStaff)(h.GetNotificationAdmin))
