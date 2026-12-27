@@ -57,7 +57,7 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
-	go os.notifyCheckout(*previous.Status, *order)
+	go os.notifyOrder(*previous.Status, *order)
 	return nil
 }
 
@@ -73,33 +73,35 @@ func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) 
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
 }
 
-// notifyCheckout confirms pay-on-delivery checkout to the customer, then alerts admins.
-func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order types.Order) {
-	// Partial updates don't contain enough information for a checkout confirmation.
-	if order.PaymentMethod == nil || order.Status == nil {
+// notifyOrder sends customer updates or checkout confirmations, then alerts admins on checkout.
+func (os *orderService) notifyOrder(previousStatus types.OrderStatus, order types.Order) {
+	// Partial updates without a status don't need a status notification.
+	if order.Status == nil {
 		return
 	}
-	// Updates to existing orders aren't new checkouts.
-	if previousStatus != types.OrderDraft {
-		return
-	}
+	checkout := previousStatus == types.OrderDraft && order.PaymentMethod != nil
 	// Stripe checkout sends its confirmation after payment succeeds.
-	if *order.PaymentMethod != types.PaymentMethodOnDelivery {
+	if checkout && *order.PaymentMethod != types.PaymentMethodOnDelivery {
 		return
 	}
 
-	template := NotifyOrderConf
-	if *order.Status == types.OrderRequested {
-		template = NotifyOrderRequest
+	subject, template := SubjectOrderUpdate, NotifyOrderUpdate
+	if checkout {
+		subject, template = SubjectOrderConf, NotifyOrderConf
+		if *order.Status == types.OrderRequested {
+			template = NotifyOrderRequest
+		}
 	}
 	data := map[string]string{
 		"Status":      string(*order.Status),
 		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.notificationService.BaseURL(), order.ID),
 	}
-	if err := os.notificationService.Notify(order.UserID, SubjectOrderConf, template, data); err != nil {
+	if err := os.notificationService.Notify(order.UserID, subject, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
 	}
-	os.notifyCheckoutAdmins(order)
+	if checkout {
+		os.notifyCheckoutAdmins(order)
+	}
 }
 
 // notifyCheckoutAdmins alerts store admins to a new pay-on-delivery order.
