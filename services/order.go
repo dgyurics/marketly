@@ -73,9 +73,18 @@ func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) 
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
 }
 
+// notifyCheckout confirms pay-on-delivery checkout to the customer, then alerts admins.
 func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order types.Order) {
-	// Only pay-on-delivery checkout sends notifications here; Stripe waits for payment.
-	if previousStatus != types.OrderDraft || order.PaymentMethod == nil || *order.PaymentMethod != types.PaymentMethodOnDelivery || order.Status == nil {
+	// Partial updates don't contain enough information for a checkout confirmation.
+	if order.PaymentMethod == nil || order.Status == nil {
+		return
+	}
+	// Updates to existing orders aren't new checkouts.
+	if previousStatus != types.OrderDraft {
+		return
+	}
+	// Stripe checkout sends its confirmation after payment succeeds.
+	if *order.PaymentMethod != types.PaymentMethodOnDelivery {
 		return
 	}
 
@@ -93,6 +102,7 @@ func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order t
 	os.notifyCheckoutAdmins(order)
 }
 
+// notifyCheckoutAdmins alerts store admins to a new pay-on-delivery order.
 func (os *orderService) notifyCheckoutAdmins(order types.Order) {
 	admins, err := os.userService.GetAllAdmins(context.Background())
 	if err != nil {
