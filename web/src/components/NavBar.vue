@@ -76,9 +76,10 @@
 </template>
 
 <script setup lang="ts">
-import { Bars3Icon, BellIcon, ShoppingBagIcon, UserIcon } from '@heroicons/vue/24/outline'
+import { Bars3Icon, ShoppingBagIcon, UserIcon } from '@heroicons/vue/24/outline'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
+import BellIcon from '@/components/BellIcon.vue'
 import { getCategories } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { useCartStore } from '@/store/cart'

@@ -57,7 +57,6 @@ import {
   BuildingStorefrontIcon,
   ChevronRightIcon,
   CubeIcon,
-  BellIcon,
   MapPinIcon,
   RectangleStackIcon,
   ShoppingBagIcon,
@@ -67,6 +66,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
+import BellIcon from '@/components/BellIcon.vue'
 import { logout as apiLogout } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { useCartStore } from '@/store/cart'

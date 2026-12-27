@@ -20,10 +20,10 @@
 </template>
 
 <script setup lang="ts">
-import { BellIcon } from '@heroicons/vue/24/outline'
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import BellIcon from '@/components/BellIcon.vue'
 import { getNotificationById } from '@/services/api'
 import type { Notification } from '@/types/notification'
 import { formatDate } from '@/utilities'

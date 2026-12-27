@@ -49,9 +49,10 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronRightIcon, BellIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { ChevronRightIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { ref, computed, onMounted } from 'vue'
 
+import BellIcon from '@/components/BellIcon.vue'
 import { useInboxStore } from '@/store/inbox'
 import { formatDate } from '@/utilities'
 
