@@ -9,8 +9,7 @@ import (
 
 type NotificationRepository interface {
 	CreateNotification(ctx context.Context, notification *types.Notification) error
-	GetNotificationByID(ctx context.Context, ID string) (types.Notification, error)
-	GetNotificationByIDAndUser(ctx context.Context, ID string, userID string) (types.Notification, error)
+	GetNotificationByID(ctx context.Context, ID string, userID string) (types.Notification, error)
 	GetNotifications(ctx context.Context, userID string) ([]types.Notification, error)
 	RemoveNotification(ctx context.Context, id, userID string) error
 }
@@ -37,29 +36,7 @@ func (r *notificationRepository) CreateNotification(ctx context.Context, notific
 	return err
 }
 
-func (r *notificationRepository) GetNotificationByID(ctx context.Context, notificationID string) (types.Notification, error) {
-	var notification types.Notification
-
-	// Get notification details
-	query := `
-		SELECT id, subject, body, recipient_id, recipient_last_read_at, updated_at, created_at
-		FROM notifications
-		WHERE id = $1
-	`
-	err := r.db.QueryRowContext(ctx, query, notificationID).Scan(
-		&notification.ID, &notification.Subject, &notification.Body,
-		&notification.RecipientID, &notification.RecipientLastReadAt, &notification.UpdatedAt, &notification.CreatedAt)
-	if err == sql.ErrNoRows {
-		return notification, types.ErrNotFound
-	}
-	if err != nil {
-		return notification, err
-	}
-
-	return notification, nil
-}
-
-func (r *notificationRepository) GetNotificationByIDAndUser(ctx context.Context, notificationID string, userID string) (types.Notification, error) {
+func (r *notificationRepository) GetNotificationByID(ctx context.Context, notificationID string, userID string) (types.Notification, error) {
 	var notification types.Notification
 	// Update recipient last read timestamp + return notification details
 	query := `

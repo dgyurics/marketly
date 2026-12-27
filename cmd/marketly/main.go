@@ -107,10 +107,10 @@ func initializeServer(config types.Config, services servicesContainer) *http.Ser
 		routes.NewHealthRoutes(baseRouter),
 		routes.NewImageRoutes(services.Image, services.ImageTransform, services.Product, config.Image, baseRouter),
 		routes.NewOrderRoutes(config.AppMetadata.PaymentOptions, services.Order, services.Tax, services.Payment, services.Cart, services.Address, baseRouter),
-		routes.NewPasswordRoutes(services.Password, services.User, services.Notification, baseRouter),
+		routes.NewPasswordRoutes(services.Password, services.User, services.Email, config.BaseURL, baseRouter),
 		routes.NewPaymentRoutes(services.Payment, services.Cart, config.AppMetadata, baseRouter),
 		routes.NewProductRoutes(services.Product, services.Assistant, baseRouter),
-		routes.NewRegistrationRoutes(services.User, services.Registration, services.JWT, services.Refresh, services.Notification, baseRouter),
+		routes.NewRegistrationRoutes(services.User, services.Registration, services.JWT, services.Refresh, services.Email, config.BaseURL, baseRouter),
 		routes.NewTaxRoutes(services.Cart, services.Tax, baseRouter),
 		routes.NewUserRoutes(services.User, services.JWT, services.Refresh, baseRouter),
 		routes.NewOfferRoutes(services.Offer, baseRouter),
@@ -157,17 +157,17 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 
 	// create services
 	templateService := services.NewTemplateService()
-	emailService := services.NewEmailService(config.Email)
-	notificationService := services.NewNotificationService(emailService, templateService, notificationRepository, config.BaseURL)
+	emailService := services.NewEmailService(config.Email, templateService)
+	notificationService := services.NewNotificationService(templateService, notificationRepository)
 	addressService := services.NewAddressService(addressRepository)
 	shippingZoneService := services.NewShippingZoneService(shippingZoneRepository)
 	userService := services.NewUserService(userRepository)
 	categoryService := services.NewCategoryService(categoryRepository)
 	productService := services.NewProductService(productRepository)
 	cartService := services.NewCartService(cartRepository, userRepository)
-	paymentService := services.NewPaymentService(httpClient, config.Payment, notificationService, userService, orderRepository, cartRepository)
+	paymentService := services.NewPaymentService(httpClient, config.Payment, notificationService, userService, orderRepository, cartRepository, config.BaseURL)
 	scheduleService := services.NewScheduleService(db, paymentService)
-	orderService := services.NewOrderService(orderRepository, userService, notificationService)
+	orderService := services.NewOrderService(orderRepository, userService, notificationService, config.BaseURL)
 	imageService := services.NewImageService(imageRepository, config.Image)
 	imageTransformService := services.NewImageTransformService(httpClient, config.ImageTransform)
 	assistantService := services.NewAssistantService(productRepository, httpClient, config.Assistant, config.Image.ImageUploadPath)
@@ -177,11 +177,12 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 	registrationService := services.NewRegistrationService(registrationRepository)
 	jwtService := services.NewJWTService(config.JWT)
 	taxService := services.NewTaxService(httpClient, taxRepository, config.Payment)
-	offerService := services.NewOfferService(productRepository, offerRepository, userService, productService, notificationService)
+	offerService := services.NewOfferService(productRepository, offerRepository, userService, productService, notificationService, config.BaseURL)
 
 	return servicesContainer{
 		Address:        addressService,
 		Category:       categoryService,
+		Email:          emailService,
 		Cart:           cartService,
 		Image:          imageService,
 		ImageTransform: imageTransformService,
@@ -208,6 +209,7 @@ type servicesContainer struct {
 	Address        services.AddressService
 	Cart           services.CartService
 	Category       services.CategoryService
+	Email          services.EmailService
 	Image          services.ImageService
 	ImageTransform services.ImageTransformService
 	JWT            services.JWTService

@@ -37,6 +37,7 @@ type paymentService struct {
 	client              *http.Client
 	config              types.PaymentConfig
 	notificationService NotificationService
+	baseURL             string
 	userService         UserService
 	orderRepo           repositories.OrderRepository
 	cartRepo            repositories.CartRepository
@@ -48,11 +49,13 @@ func NewPaymentService(
 	notificationService NotificationService,
 	userService UserService,
 	orderRepo repositories.OrderRepository,
-	cartRepo repositories.CartRepository) PaymentService {
+	cartRepo repositories.CartRepository,
+	baseURL string) PaymentService {
 	return &paymentService{
 		client:              client,
 		config:              config,
 		notificationService: notificationService,
+		baseURL:             baseURL,
 		userService:         userService,
 		orderRepo:           orderRepo,
 		cartRepo:            cartRepo,
@@ -545,7 +548,7 @@ func unixTimestampToTime(timestamp string) (time.Time, error) {
 func (s *paymentService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) error {
 	data := map[string]string{
 		"Status":      string(*order.Status),
-		"DetailsLink": fmt.Sprintf("%s/%s/%s", s.notificationService.BaseURL(), path, order.ID),
+		"DetailsLink": fmt.Sprintf("%s/%s/%s", s.baseURL, path, order.ID),
 	}
 	if err := s.notificationService.Notify(to, subject, template, data); err != nil {
 		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)

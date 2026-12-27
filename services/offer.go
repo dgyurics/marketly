@@ -25,6 +25,7 @@ func NewOfferService(
 	userService UserService,
 	productService ProductService,
 	notificationService NotificationService,
+	baseURL string,
 ) OfferService {
 	return &offerService{
 		repoOffer:           repoOffer,
@@ -32,6 +33,7 @@ func NewOfferService(
 		userService:         userService,
 		productService:      productService,
 		notificationService: notificationService,
+		baseURL:             baseURL,
 	}
 }
 
@@ -41,6 +43,7 @@ type offerService struct {
 	userService         UserService
 	productService      ProductService
 	notificationService NotificationService
+	baseURL             string
 }
 
 func (ps *offerService) CreateOffer(ctx context.Context, offer *types.Offer) (err error) {
@@ -98,7 +101,7 @@ func (ps *offerService) notifyOffer(to, subject string, template HtmlTemplate, o
 	if template == NotifyOfferRecv {
 		path = "admin/offers"
 	}
-	detailsLink := fmt.Sprintf("%s/%s/%s", ps.notificationService.BaseURL(), path, offer.ID)
+	detailsLink := fmt.Sprintf("%s/%s/%s", ps.baseURL, path, offer.ID)
 	data := map[string]string{
 		"Status":      string(offer.Status),
 		"DetailsLink": detailsLink,

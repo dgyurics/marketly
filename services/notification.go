@@ -2,7 +2,6 @@ package services
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/dgyurics/marketly/repositories"
 	"github.com/dgyurics/marketly/types"
@@ -11,47 +10,21 @@ import (
 
 type NotificationService interface {
 	GetNotificationByID(ctx context.Context, notificationID string) (types.Notification, error)
-	GetNotificationByIDAndUser(ctx context.Context, notificationID string) (types.Notification, error)
 	GetNotifications(ctx context.Context) ([]types.Notification, error)
 	RemoveNotification(ctx context.Context, notificationID string) error
-	BaseURL() string
 	Notify(to, subject string, template HtmlTemplate, data interface{}) error
-	SendEmail(to, subject string, template HtmlTemplate, data interface{}) error
 }
 
 type notificationService struct {
-	emailService    EmailService
 	templateService TemplateService
 	repo            repositories.NotificationRepository
-	baseURL         string
 }
 
-func NewNotificationService(emailService EmailService, templateService TemplateService, repo repositories.NotificationRepository, baseURL string) NotificationService {
+func NewNotificationService(templateService TemplateService, repo repositories.NotificationRepository) NotificationService {
 	return &notificationService{
-		emailService:    emailService,
 		templateService: templateService,
 		repo:            repo,
-		baseURL:         baseURL,
 	}
-}
-
-func (s *notificationService) BaseURL() string {
-	return s.baseURL
-}
-
-func (s *notificationService) SendEmail(to, subject string, template HtmlTemplate, data interface{}) error {
-	htmlBody, err := s.templateService.RenderHtmlToString(template, data)
-	if err != nil {
-		slog.Error("Error loading email template: ", "template", template, "error", err)
-		return err
-	}
-	email := &types.Email{
-		To:      []string{to},
-		Subject: subject,
-		Body:    htmlBody,
-		IsHTML:  true,
-	}
-	return s.emailService.Send(email)
 }
 
 func (s *notificationService) Notify(to, subject string, template HtmlTemplate, data interface{}) error {
@@ -78,11 +51,7 @@ func (s *notificationService) RemoveNotification(ctx context.Context, notificati
 }
 
 func (s *notificationService) GetNotificationByID(ctx context.Context, notificationID string) (types.Notification, error) {
-	return s.repo.GetNotificationByID(ctx, notificationID)
-}
-
-func (s *notificationService) GetNotificationByIDAndUser(ctx context.Context, notificationID string) (types.Notification, error) {
-	return s.repo.GetNotificationByIDAndUser(ctx, notificationID, getUserID(ctx))
+	return s.repo.GetNotificationByID(ctx, notificationID, getUserID(ctx))
 }
 
 func (s *notificationService) GetNotifications(ctx context.Context) ([]types.Notification, error) {
