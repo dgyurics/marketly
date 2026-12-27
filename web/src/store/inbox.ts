@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 
 import {
   getNotifications as apiGetNotifications,
-  getNotificationById as apiGetNotificationById,
   removeNotification as apiRemoveNotification,
 } from '@/services/api'
 import type { Notification } from '@/types/notification'
@@ -35,15 +34,6 @@ export const useInboxStore = defineStore('inbox', {
       } catch {
         this.notifications = []
         return []
-      }
-    },
-
-    async fetchNotificationById(id: string) {
-      try {
-        return await apiGetNotificationById(id)
-      } catch (err) {
-        console.error('Error fetching notification:', err)
-        throw err
       }
     },
 

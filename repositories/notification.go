@@ -87,6 +87,9 @@ func (r *notificationRepository) GetNotifications(ctx context.Context, userID st
 		}
 		notifications = append(notifications, notification)
 	}
+	if err = rows.Err(); err != nil {
+		return notifications, err
+	}
 
 	return notifications, nil
 }
