@@ -2,8 +2,8 @@ package services
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
-	"net/http"
 
 	"github.com/dgyurics/marketly/repositories"
 	"github.com/dgyurics/marketly/types"
@@ -20,24 +20,13 @@ type OrderService interface {
 }
 
 type orderService struct {
-	httpClient     *http.Client
-	orderRepo      repositories.OrderRepository
-	cartRepo       repositories.CartRepository
-	paymentService PaymentService
+	orderRepo           repositories.OrderRepository
+	userService         UserService
+	notificationService NotificationService
 }
 
-func NewOrderService(
-	httpClient *http.Client,
-	orderRepo repositories.OrderRepository,
-	cartRepo repositories.CartRepository,
-	paymentService PaymentService,
-) OrderService {
-	return &orderService{
-		orderRepo:      orderRepo,
-		cartRepo:       cartRepo,
-		httpClient:     httpClient,
-		paymentService: paymentService,
-	}
+func NewOrderService(orderRepo repositories.OrderRepository, userService UserService, notificationService NotificationService) OrderService {
+	return &orderService{orderRepo: orderRepo, userService: userService, notificationService: notificationService}
 }
 
 func (os *orderService) GetOrders(ctx context.Context, page, limit int) ([]types.Order, error) {
@@ -61,7 +50,15 @@ func (os *orderService) CreateOrder(ctx context.Context, order *types.Order) (er
 }
 
 func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) error {
-	return os.orderRepo.UpdateOrder(ctx, order)
+	previous, err := os.orderRepo.GetOrderByID(ctx, order.ID)
+	if err != nil {
+		return err
+	}
+	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
+		return err
+	}
+	go os.notifyCheckout(*previous.Status, *order)
+	return nil
 }
 
 func (os *orderService) GetOrderByID(ctx context.Context, orderID string) (types.Order, error) {
@@ -74,4 +71,51 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
+}
+
+// notifyCheckout confirms pay-on-delivery checkout to the customer, then alerts admins.
+func (os *orderService) notifyCheckout(previousStatus types.OrderStatus, order types.Order) {
+	// Partial updates don't contain enough information for a checkout confirmation.
+	if order.PaymentMethod == nil || order.Status == nil {
+		return
+	}
+	// Updates to existing orders aren't new checkouts.
+	if previousStatus != types.OrderDraft {
+		return
+	}
+	// Stripe checkout sends its confirmation after payment succeeds.
+	if *order.PaymentMethod != types.PaymentMethodOnDelivery {
+		return
+	}
+
+	template := NotifyOrderConf
+	if *order.Status == types.OrderRequested {
+		template = NotifyOrderRequest
+	}
+	data := map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.notificationService.BaseURL(), order.ID),
+	}
+	if err := os.notificationService.Notify(order.UserID, SubjectOrderConf, template, data); err != nil {
+		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
+	}
+	os.notifyCheckoutAdmins(order)
+}
+
+// notifyCheckoutAdmins alerts store admins to a new pay-on-delivery order.
+func (os *orderService) notifyCheckoutAdmins(order types.Order) {
+	admins, err := os.userService.GetAllAdmins(context.Background())
+	if err != nil {
+		slog.Error("Failed to load admins for order notification", "order_id", order.ID, "error", err)
+		return
+	}
+	data := map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": fmt.Sprintf("%s/admin/orders/%s", os.notificationService.BaseURL(), order.ID),
+	}
+	for _, admin := range admins {
+		if err := os.notificationService.Notify(admin.ID, SubjectOrderRecv, NotifyOrderRecv, data); err != nil {
+			slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", admin.ID, "error", err)
+		}
+	}
 }

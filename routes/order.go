@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -22,7 +21,6 @@ type OrderRoutes struct {
 	paymentService      services.PaymentService
 	cartService         services.CartService
 	addressService      services.AddressService
-	userService         services.UserService
 	notificationService services.NotificationService
 }
 
@@ -33,7 +31,6 @@ func NewOrderRoutes(
 	paymentService services.PaymentService,
 	cartService services.CartService,
 	addressService services.AddressService,
-	userService services.UserService,
 	notificationService services.NotificationService,
 	router router) *OrderRoutes {
 	return &OrderRoutes{
@@ -44,7 +41,6 @@ func NewOrderRoutes(
 		paymentService:      paymentService,
 		cartService:         cartService,
 		addressService:      addressService,
-		userService:         userService,
 		notificationService: notificationService,
 	}
 }
@@ -128,23 +124,6 @@ func (h *OrderRoutes) UpdateOrder(w http.ResponseWriter, r *http.Request) {
 	go h.notificationService.NotifyOrder(order.UserID, services.SubjectOrderUpdate, services.NotifyOrderUpdate, order)
 
 	u.RespondWithJSON(w, http.StatusOK, order)
-}
-
-func (h *OrderRoutes) notifyOrderCreated(ctx context.Context, order types.Order) {
-	template := services.NotifyOrderConf
-	if *order.Status == types.OrderRequested {
-		template = services.NotifyOrderRequest
-	}
-	go h.notificationService.NotifyOrder(order.UserID, services.SubjectOrderConf, template, order)
-
-	admins, err := h.userService.GetAllAdmins(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-		return
-	}
-	for _, admin := range admins {
-		go h.notificationService.NotifyOrder(admin.ID, services.SubjectOrderRecv, services.NotifyOrderRecv, order)
-	}
 }
 
 // populateOrderFromCart builds the order items from the cart and calculates
@@ -350,9 +329,6 @@ func (h *OrderRoutes) CheckoutOnDelivery(w http.ResponseWriter, r *http.Request)
 		u.RespondWithError(w, r, http.StatusInternalServerError, err.Error())
 		return
 	}
-
-	// No payment webhook will fire for this flow, so notify and clear here.
-	h.notifyOrderCreated(r.Context(), order)
 
 	if err := h.cartService.RemoveItems(r.Context()); err != nil {
 		slog.WarnContext(r.Context(), "Error clearing cart", "user_id", order.UserID)

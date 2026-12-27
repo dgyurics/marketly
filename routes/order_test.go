@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
 	"github.com/dgyurics/marketly/services"
 	"github.com/dgyurics/marketly/utilities"
@@ -78,22 +77,6 @@ func (m *MockOrderService) GetOrderByIDAndUser(ctx context.Context, orderID stri
 	return args.Get(0).(types.Order), args.Error(1)
 }
 
-type checkoutUsers struct{ services.UserService }
-
-func (checkoutUsers) GetAllAdmins(context.Context) ([]types.User, error) {
-	return nil, nil
-}
-
-type checkoutNotifications struct {
-	services.NotificationService
-	sent chan services.HtmlTemplate
-}
-
-func (n checkoutNotifications) NotifyOrder(_ string, _ string, template services.HtmlTemplate, _ types.Order) error {
-	n.sent <- template
-	return nil
-}
-
 func TestCheckoutOnDeliveryStatus(t *testing.T) {
 	for _, role := range []types.Role{types.RoleGuest, types.RoleUser, types.RoleMember, types.RoleStaff, types.RoleAdmin} {
 		user := &types.User{ID: "user-1", Role: role}
@@ -103,10 +86,9 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 		}
 		t.Run(string(role), func(t *testing.T) {
 			orders, cart := new(MockOrderService), new(MockCartService)
-			notifications := checkoutNotifications{sent: make(chan services.HtmlTemplate, 1)}
 			h := &OrderRoutes{
 				config: types.PaymentOptions{OnDelivery: true}, orderService: orders,
-				cartService: cart, userService: checkoutUsers{}, notificationService: notifications,
+				cartService: cart,
 			}
 			orders.On("GetOrderByIDAndUser", mock.Anything, "order-1").Return(types.Order{
 				ID: "order-1", UserID: "user-1", Status: utilities.Ptr(types.OrderDraft),
@@ -122,16 +104,6 @@ func TestCheckoutOnDeliveryStatus(t *testing.T) {
 			h.CheckoutOnDelivery(w, r)
 			require.Equal(t, http.StatusOK, w.Code)
 			require.JSONEq(t, `{"order_id":"order-1"}`, w.Body.String())
-			template := services.NotifyOrderConf
-			if status == types.OrderRequested {
-				template = services.NotifyOrderRequest
-			}
-			select {
-			case got := <-notifications.sent:
-				require.Equal(t, template, got)
-			case <-time.After(time.Second):
-				t.Fatal("notification not sent")
-			}
 			orders.AssertExpectations(t)
 			cart.AssertExpectations(t)
 		})
