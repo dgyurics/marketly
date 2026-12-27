@@ -2,8 +2,8 @@ package services
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
-	"net/http"
 
 	"github.com/dgyurics/marketly/repositories"
 	"github.com/dgyurics/marketly/types"
@@ -20,24 +20,13 @@ type OrderService interface {
 }
 
 type orderService struct {
-	httpClient     *http.Client
-	orderRepo      repositories.OrderRepository
-	cartRepo       repositories.CartRepository
-	paymentService PaymentService
+	orderRepo           repositories.OrderRepository
+	userService         UserService
+	notificationService NotificationService
 }
 
-func NewOrderService(
-	httpClient *http.Client,
-	orderRepo repositories.OrderRepository,
-	cartRepo repositories.CartRepository,
-	paymentService PaymentService,
-) OrderService {
-	return &orderService{
-		orderRepo:      orderRepo,
-		cartRepo:       cartRepo,
-		httpClient:     httpClient,
-		paymentService: paymentService,
-	}
+func NewOrderService(orderRepo repositories.OrderRepository, userService UserService, notificationService NotificationService) OrderService {
+	return &orderService{orderRepo: orderRepo, userService: userService, notificationService: notificationService}
 }
 
 func (os *orderService) GetOrders(ctx context.Context, page, limit int) ([]types.Order, error) {
@@ -61,7 +50,29 @@ func (os *orderService) CreateOrder(ctx context.Context, order *types.Order) (er
 }
 
 func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) error {
-	return os.orderRepo.UpdateOrder(ctx, order)
+	previous, err := os.orderRepo.GetOrderByID(ctx, order.ID)
+	if err != nil {
+		return err
+	}
+	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
+		return err
+	}
+	if previous.Status != nil && *previous.Status == types.OrderDraft && order.PaymentMethod != nil && *order.PaymentMethod == types.PaymentMethodOnDelivery {
+		template := NotifyOrderConf
+		if *order.Status == types.OrderRequested {
+			template = NotifyOrderRequest
+		}
+		go os.notifyOrder(order.UserID, SubjectOrderConf, template, "orders", *order)
+		admins, err := os.userService.GetAllAdmins(ctx)
+		if err != nil {
+			slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
+			return nil
+		}
+		for _, admin := range admins {
+			go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", *order)
+		}
+	}
+	return nil
 }
 
 func (os *orderService) GetOrderByID(ctx context.Context, orderID string) (types.Order, error) {
@@ -74,4 +85,16 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
+}
+
+func (os *orderService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) error {
+	data := map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": fmt.Sprintf("%s/%s/%s", os.notificationService.BaseURL(), path, order.ID),
+	}
+	if err := os.notificationService.Notify(to, subject, template, data); err != nil {
+		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
+		return err
+	}
+	return nil
 }

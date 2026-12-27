@@ -106,7 +106,7 @@ func initializeServer(config types.Config, services servicesContainer) *http.Ser
 		routes.NewConversationRoutes(services.Conversation, baseRouter),
 		routes.NewHealthRoutes(baseRouter),
 		routes.NewImageRoutes(services.Image, services.ImageTransform, services.Product, config.Image, baseRouter),
-		routes.NewOrderRoutes(config.AppMetadata.PaymentOptions, services.Order, services.Tax, services.Payment, services.Cart, services.Address, services.User, services.Notification, baseRouter),
+		routes.NewOrderRoutes(config.AppMetadata.PaymentOptions, services.Order, services.Tax, services.Payment, services.Cart, services.Address, services.Notification, baseRouter),
 		routes.NewPasswordRoutes(services.Password, services.User, services.Notification, baseRouter),
 		routes.NewPaymentRoutes(services.Payment, services.Cart, config.AppMetadata, baseRouter),
 		routes.NewProductRoutes(services.Product, services.Assistant, baseRouter),
@@ -168,7 +168,7 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 	cartService := services.NewCartService(cartRepository, userRepository)
 	paymentService := services.NewPaymentService(httpClient, config.Payment, notificationService, userService, orderRepository, cartRepository)
 	scheduleService := services.NewScheduleService(db, paymentService)
-	orderService := services.NewOrderService(httpClient, orderRepository, cartRepository, paymentService)
+	orderService := services.NewOrderService(orderRepository, userService, notificationService)
 	imageService := services.NewImageService(imageRepository, config.Image)
 	imageTransformService := services.NewImageTransformService(httpClient, config.ImageTransform)
 	assistantService := services.NewAssistantService(productRepository, httpClient, config.Assistant, config.Image.ImageUploadPath)
