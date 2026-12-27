@@ -57,7 +57,11 @@ func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) err
 	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
-	go os.notifyCheckout(*previous.Status, *order)
+	if *previous.Status == types.OrderDraft && order.PaymentMethod != nil {
+		go os.notifyCheckout(*previous.Status, *order)
+	} else {
+		go os.notifyOrderUpdate(*order)
+	}
 	return nil
 }
 
@@ -71,6 +75,21 @@ func (os *orderService) GetOrderByIDAndUser(ctx context.Context, orderID string)
 
 func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) (types.Order, error) {
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
+}
+
+// notifyOrderUpdate sends the customer an order status update.
+func (os *orderService) notifyOrderUpdate(order types.Order) {
+	// Partial updates without a status don't need a status notification.
+	if order.Status == nil {
+		return
+	}
+	data := map[string]string{
+		"Status":      string(*order.Status),
+		"DetailsLink": fmt.Sprintf("%s/orders/%s", os.notificationService.BaseURL(), order.ID),
+	}
+	if err := os.notificationService.Notify(order.UserID, SubjectOrderUpdate, NotifyOrderUpdate, data); err != nil {
+		slog.Error("Error sending order notification: ", "order_id", order.ID, "user_id", order.UserID, "error", err)
+	}
 }
 
 // notifyCheckout confirms pay-on-delivery checkout to the customer, then alerts admins.
