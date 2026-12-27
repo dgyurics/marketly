@@ -104,7 +104,7 @@ func (h *OrderRoutes) UpdateOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.orderService.UpdateOrderAndNotify(r.Context(), &order)
+	err := h.orderService.UpdateOrder(r.Context(), &order)
 	if errors.Is(err, types.ErrConstraintViolation) {
 		u.RespondWithError(w, r, http.StatusConflict, "order status cannot be changed")
 		return
@@ -246,7 +246,7 @@ func (h *OrderRoutes) CheckoutWithStripe(w http.ResponseWriter, r *http.Request)
 	order.PaymentMethod = u.Ptr(types.PaymentMethodStripe)
 	order.Status = u.Ptr(types.OrderPending)
 
-	err = h.orderService.UpdateOrder(r.Context(), &order)
+	err = h.orderService.PrepareOrderPayment(r.Context(), &order)
 	if errors.Is(err, types.ErrConstraintViolation) {
 		u.RespondWithError(w, r, http.StatusConflict, "order is not open")
 		return

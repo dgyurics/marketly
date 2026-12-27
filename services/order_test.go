@@ -179,9 +179,7 @@ func TestNotifyOrderCreated(t *testing.T) {
 			notifications := orderTestNotifications{sent: make(chan orderTestNotification, 2)}
 			service := &orderService{userService: orderTestUsers{}, notificationService: notifications}
 			order := types.Order{ID: "123", UserID: "customer", Status: &tc.status}
-			if err := service.NotifyOrderCreated(context.Background(), order); err != nil {
-				t.Fatal(err)
-			}
+			service.notifyOrderCreated(context.Background(), order)
 			for i := 0; i < 2; i++ {
 				select {
 				case notification := <-notifications.sent:

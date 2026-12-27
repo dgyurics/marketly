@@ -11,9 +11,8 @@ import (
 )
 
 type OrderService interface {
-	UpdateOrderAndNotify(ctx context.Context, order *types.Order) error
+	PrepareOrderPayment(ctx context.Context, order *types.Order) error
 	ConfirmOrder(ctx context.Context, order *types.Order) error
-	NotifyOrderCreated(ctx context.Context, order types.Order) error
 	CreateOrder(ctx context.Context, order *types.Order) error
 	UpdateOrder(ctx context.Context, order *types.Order) error
 	GetOrderByIDAndUser(ctx context.Context, orderID string) (types.Order, error)
@@ -53,6 +52,14 @@ func (os *orderService) CreateOrder(ctx context.Context, order *types.Order) (er
 }
 
 func (os *orderService) UpdateOrder(ctx context.Context, order *types.Order) error {
+	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
+		return err
+	}
+	go os.notifyOrder(order.UserID, SubjectOrderUpdate, NotifyOrderUpdate, "orders", *order)
+	return nil
+}
+
+func (os *orderService) PrepareOrderPayment(ctx context.Context, order *types.Order) error {
 	return os.orderRepo.UpdateOrder(ctx, order)
 }
 
@@ -68,23 +75,15 @@ func (os *orderService) GetOrderByIDPublic(ctx context.Context, orderID string) 
 	return os.orderRepo.GetOrderByIDPublic(ctx, orderID)
 }
 
-func (os *orderService) UpdateOrderAndNotify(ctx context.Context, order *types.Order) error {
-	if err := os.UpdateOrder(ctx, order); err != nil {
-		return err
-	}
-	go os.notifyOrder(order.UserID, SubjectOrderUpdate, NotifyOrderUpdate, "orders", *order)
-	return nil
-}
-
 func (os *orderService) ConfirmOrder(ctx context.Context, order *types.Order) error {
-	if err := os.UpdateOrder(ctx, order); err != nil {
+	if err := os.orderRepo.UpdateOrder(ctx, order); err != nil {
 		return err
 	}
-	_ = os.NotifyOrderCreated(ctx, *order)
+	os.notifyOrderCreated(ctx, *order)
 	return nil
 }
 
-func (os *orderService) NotifyOrderCreated(ctx context.Context, order types.Order) error {
+func (os *orderService) notifyOrderCreated(ctx context.Context, order types.Order) {
 	template := NotifyOrderConf
 	if *order.Status == types.OrderRequested {
 		template = NotifyOrderRequest
@@ -94,12 +93,11 @@ func (os *orderService) NotifyOrderCreated(ctx context.Context, order types.Orde
 	admins, err := os.userService.GetAllAdmins(ctx)
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to load admins for order notification", "order_id", order.ID, "error", err)
-		return err
+		return
 	}
 	for _, admin := range admins {
 		go os.notifyOrder(admin.ID, SubjectOrderRecv, NotifyOrderRecv, "admin/orders", order)
 	}
-	return nil
 }
 
 func (os *orderService) notifyOrder(to, subject string, template HtmlTemplate, path string, order types.Order) {

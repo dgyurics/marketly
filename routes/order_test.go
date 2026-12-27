@@ -18,15 +18,11 @@ type MockOrderService struct {
 	mock.Mock
 }
 
-func (m *MockOrderService) UpdateOrderAndNotify(ctx context.Context, order *types.Order) error {
+func (m *MockOrderService) PrepareOrderPayment(ctx context.Context, order *types.Order) error {
 	return m.Called(ctx, order).Error(0)
 }
 
 func (m *MockOrderService) ConfirmOrder(ctx context.Context, order *types.Order) error {
-	return m.Called(ctx, order).Error(0)
-}
-
-func (m *MockOrderService) NotifyOrderCreated(ctx context.Context, order types.Order) error {
 	return m.Called(ctx, order).Error(0)
 }
 

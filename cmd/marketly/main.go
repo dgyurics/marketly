@@ -167,7 +167,7 @@ func initializeServices(db *sql.DB, config types.Config) servicesContainer {
 	productService := services.NewProductService(productRepository)
 	cartService := services.NewCartService(cartRepository, userRepository)
 	orderService := services.NewOrderService(orderRepository, userService, notificationService)
-	paymentService := services.NewPaymentService(httpClient, config.Payment, orderService, orderRepository, cartRepository)
+	paymentService := services.NewPaymentService(httpClient, config.Payment, notificationService, userService, orderRepository, cartRepository)
 	scheduleService := services.NewScheduleService(db, paymentService)
 	imageService := services.NewImageService(imageRepository, config.Image)
 	imageTransformService := services.NewImageTransformService(httpClient, config.ImageTransform)
