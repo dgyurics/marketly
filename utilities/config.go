@@ -47,8 +47,8 @@ func LoadConfig() types.Config {
 func loadAppMetadata(payment types.PaymentConfig, imageTransform types.ImageTransformConfig, assistant types.AssistantConfig) types.AppMetadata {
 	return types.AppMetadata{
 		Locale:               Locale,
-		StripePublishableKey: getEnvOrDefault("STRIPE_PUBLISHABLE_KEY", os.Getenv("VITE_STRIPE_PUBLISHABLE_KEY")),
-		TestMode:             isFeatureEnabled("TEST_MODE") || isFeatureEnabled("VITE_TEST_MODE"),
+		StripePublishableKey: os.Getenv("STRIPE_PUBLISHABLE_KEY"),
+		TestMode:             isFeatureEnabled("TEST_MODE"),
 		AssistantOptions: types.AssistantOptions{
 			Enabled: assistant.Enabled,
 		},
