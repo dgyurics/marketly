@@ -1,6 +1,6 @@
 # Production Deployment
 
-Install Docker with Compose, Git, Make, and OpenSSL. Run these commands on your server:
+Install Docker Compose, Git, Make, and OpenSSL:
 
 ```sh
 git clone https://github.com/dgyurics/marketly.git
@@ -8,15 +8,15 @@ cd marketly
 make prod
 ```
 
-The first run creates `deploy/prod/.env` and JWT keys automatically. Keep these files with your backups: they must be restored alongside the database and images. For email links and Stripe redirects, set `BASE_URL` in `deploy/prod/.env` to your public address and restart with `make prod`.
+First run creates `deploy/prod/.env` and JWT keys. Back them up with the database and images.
 
-On first run, log in with `admin@marketly.com` / `admin` and change the password. These defaults are used only when the database has no administrator; existing installations keep their current credentials.
+Log in with `admin@marketly.com` / `admin` and change the password. Existing administrators are unchanged.
 
 ## HTTPS
 
-Point your domain to the server. Use a reverse proxy such as Caddy or Nginx to provide HTTPS and forward requests to port **8080**. Set `BASE_URL` to your HTTPS address.
+Point your domain at the server. Use Caddy or Nginx for HTTPS, proxying to port **8080**. Set `BASE_URL` in `deploy/prod/.env` to your HTTPS address and run `make prod`.
 
-For LAN access, use an address such as `http://192.168.1.10:8080`. Change `MARKETLY_LISTEN` in `.env` to use a different port.
+For LAN access, set `BASE_URL` to your LAN address, e.g. `http://192.168.1.10:8080`. Change `MARKETLY_LISTEN` to use a different port.
 
 ## Update
 
@@ -25,12 +25,12 @@ git pull
 make prod
 ```
 
-Database contents and uploaded images are preserved in Docker volumes.
+Database and images persist in Docker volumes.
 
 ## Optional services
 
 Edit `deploy/prod/.env`, then run `make prod`:
 
-- **Stripe:** set `STRIPE_ENABLED=true`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SIGNING_SECRET`. Configure Stripe's webhook URL as `BASE_URL/api/payment/events`.
+- **Stripe:** set `STRIPE_ENABLED=true` and the Stripe keys. Set the webhook URL to `BASE_URL/api/payment/events`.
 - **Email:** set `MAIL_ENABLED=true` and your SMTP settings.
-- **Background removal:** set `IMAGE_TRANSFORM_ENABLED=true` and `COMPOSE_PROFILES=rembg`. The first build downloads the model and can take several minutes.
+- **Background removal:** set `IMAGE_TRANSFORM_ENABLED=true` and `COMPOSE_PROFILES=rembg`. The first build may take several minutes.
