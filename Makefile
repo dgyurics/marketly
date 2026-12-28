@@ -38,7 +38,7 @@ help:
 	@echo "  setup        - Set up local configuration, keys, and dependencies"
 	@echo "  dev          - Start development environment"
 	@echo "  setup-prod   - Create production configuration and keys"
-	@echo "  prod         - Build and start production containers"
+	@echo "  prod         - Pull and start production containers"
 	@echo "  build        - Build both backend and frontend"
 	@echo "  test         - Run all tests"
 	@echo "  clean        - Clean all generated files"
@@ -94,7 +94,7 @@ deploy/prod/public.pem: deploy/prod/private.pem
 	openssl rsa -pubout -in deploy/prod/private.pem -out deploy/prod/public.pem
 
 prod: setup-prod
-	docker compose -f deploy/prod/docker-compose.yaml up -d --build
+	docker compose -f deploy/prod/docker-compose.yaml up -d --build --pull always
 
 # ============================================================================
 # Build

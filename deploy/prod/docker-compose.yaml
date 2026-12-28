@@ -35,9 +35,7 @@ services:
       - web
 
   api:
-    build:
-      context: ../../
-      dockerfile: deploy/prod/Dockerfile.api
+    image: ghcr.io/dgyurics/marketly-api:latest
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
@@ -74,9 +72,7 @@ services:
         required: false
 
   web:
-    build:
-      context: ../../
-      dockerfile: deploy/prod/Dockerfile.web
+    image: ghcr.io/dgyurics/marketly-web:latest
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1/"]
