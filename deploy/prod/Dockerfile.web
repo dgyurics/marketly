@@ -14,11 +14,6 @@ COPY web/vite.config.ts ./
 COPY web/tsconfig.json ./
 COPY web/tsconfig.app.json ./
 COPY web/tsconfig.node.json ./
-ARG VITE_API_URL=/api
-ARG VITE_STRIPE_PUBLISHABLE_KEY
-ARG VITE_REQUEST_TIMEOUT=30000
-ARG VITE_TEST_MODE=false
-
 # Build application for production
 RUN npm run build
 

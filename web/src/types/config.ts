@@ -22,5 +22,7 @@ export type AppConfig = {
   assistant_options: AssistantOptions
   image_transform_options: ImageTransformOptions
   payment_options: PaymentOptions
+  stripe_publishable_key: string
+  test_mode: boolean
   locale: Locale
 }

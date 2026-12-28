@@ -60,6 +60,8 @@ services:
           cpus: "0.25"
     volumes:
       - images-data:/images:rw
+      - ./private.pem:/private.pem:ro
+      - ./public.pem:/public.pem:ro
     networks:
       - edge
       - data
@@ -76,11 +78,6 @@ services:
     build:
       context: ../../
       dockerfile: deploy/prod/Dockerfile.web
-      args:
-        VITE_API_URL: ${VITE_API_URL:-/api}
-        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
-        VITE_REQUEST_TIMEOUT: ${VITE_REQUEST_TIMEOUT:-30000}
-        VITE_TEST_MODE: ${VITE_TEST_MODE:-false}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1/"]

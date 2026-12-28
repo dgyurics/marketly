@@ -161,6 +161,8 @@ type AppMetadata struct {
 	ImageTransformOptions ImageTransformOptions `json:"image_transform_options"`
 	Locale                LocaleConfig          `json:"locale"`
 	PaymentOptions        PaymentOptions        `json:"payment_options"`
+	StripePublishableKey  string                `json:"stripe_publishable_key"`
+	TestMode              bool                  `json:"test_mode"`
 }
 
 type LocaleConfig struct {

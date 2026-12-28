@@ -5,14 +5,10 @@ Install Docker with Compose, Git, Make, and OpenSSL. Run these commands on your 
 ```sh
 git clone https://github.com/dgyurics/marketly.git
 cd marketly
-make setup-prod
-```
-
-Set `BASE_URL` in `deploy/prod/.env`, then start Marketly:
-
-```sh
 make prod
 ```
+
+The first run creates `deploy/prod/.env` and JWT keys automatically. Keep these files with your backups: they must be restored alongside the database and images. For email links and Stripe redirects, set `BASE_URL` in `deploy/prod/.env` to your public address and restart with `make prod`.
 
 On first run, log in with `admin@marketly.com` / `admin` and change the password. These defaults are used only when the database has no administrator; existing installations keep their current credentials.
 
@@ -35,6 +31,6 @@ Database contents and uploaded images are preserved in Docker volumes.
 
 Edit `deploy/prod/.env`, then run `make prod`:
 
-- **Stripe:** set `STRIPE_ENABLED=true`, your secret and publishable keys, and the webhook signing secret. Configure Stripe's webhook URL as `BASE_URL/api/payment/events`.
+- **Stripe:** set `STRIPE_ENABLED=true`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SIGNING_SECRET`. Configure Stripe's webhook URL as `BASE_URL/api/payment/events`.
 - **Email:** set `MAIL_ENABLED=true` and your SMTP settings.
 - **Background removal:** set `IMAGE_TRANSFORM_ENABLED=true` and `COMPOSE_PROFILES=rembg`. The first build downloads the model and can take several minutes.

@@ -1,6 +1,6 @@
 <template>
   <main class="app-container">
-    <Banner v-if="TEST_MODE" :message="bannerMessage" />
+    <Banner v-if="testMode" :message="bannerMessage" />
     <NavBar v-if="!isNotFound" />
     <div class="content" :class="{ 'home-content': route.path === '/' }">
       <router-view />
@@ -16,9 +16,10 @@ import { useRoute } from 'vue-router'
 import Banner from '@/components/Banner.vue'
 import Footer from '@/components/Footer.vue'
 import NavBar from '@/components/NavBar.vue'
-import { TEST_MODE } from '@/utilities/env'
+import { getAppConfig } from '@/utilities/config'
 
 const route = useRoute()
+const testMode = getAppConfig().test_mode
 
 const isNotFound = computed(() => {
   return route.matched.length === 1 && route.matched[0].path === '/:pathMatch(.*)*'
