@@ -31,9 +31,7 @@ services:
   imgproxy:
     env_file:
       - .env
-    build:
-      context: ../../
-      dockerfile: deploy/local/Dockerfile.imgproxy
+    image: darthsim/imgproxy:v3.31.4
     healthcheck:
       test: ["CMD", "imgproxy", "health"]
     volumes:

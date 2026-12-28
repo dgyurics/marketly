@@ -134,9 +134,7 @@ services:
     command: postgres -c config_file=/etc/postgresql/postgresql.conf
 
   imgproxy:
-    build:
-      context: ../../
-      dockerfile: deploy/prod/Dockerfile.imgproxy
+    image: darthsim/imgproxy:v3.31.4
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "imgproxy", "health"]
