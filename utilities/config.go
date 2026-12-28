@@ -47,7 +47,7 @@ func LoadConfig() types.Config {
 func loadAppMetadata(payment types.PaymentConfig, imageTransform types.ImageTransformConfig, assistant types.AssistantConfig) types.AppMetadata {
 	return types.AppMetadata{
 		Locale:               Locale,
-		StripePublishableKey: os.Getenv("STRIPE_PUBLISHABLE_KEY"),
+		StripePublishableKey: payment.Stripe.PublishableKey,
 		TestMode:             isFeatureEnabled("TEST_MODE"),
 		AssistantOptions: types.AssistantOptions{
 			Enabled: assistant.Enabled,
@@ -211,6 +211,7 @@ func loadStripeConfig() types.StripeConfig {
 		Enabled:              true,
 		BaseURL:              mustLookupEnv("STRIPE_BASE_URL"),
 		SecretKey:            mustLookupEnv("STRIPE_SECRET_KEY"),
+		PublishableKey:       mustLookupEnv("STRIPE_PUBLISHABLE_KEY"),
 		WebhookSigningSecret: mustLookupEnv("STRIPE_WEBHOOK_SIGNING_SECRET"),
 		Version:              mustLookupEnv("STRIPE_VERSION"),
 	}
