@@ -104,6 +104,7 @@ onMounted(() => {
   min-height: 370px;
   padding: 48px 56px;
   background: var(--highlight-background);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   overflow: hidden;
   position: relative;

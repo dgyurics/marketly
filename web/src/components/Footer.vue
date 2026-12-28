@@ -21,8 +21,8 @@ import { BuildingStorefrontIcon } from '@heroicons/vue/24/outline'
   text-align: center;
   font-size: 14px;
   background: var(--surface-background);
-  color: var(--text-color);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--muted-text-color);
+  border-top: 1px solid var(--border-color);
   margin-top: auto;
   z-index: 1000;
   position: relative;
@@ -43,7 +43,7 @@ import { BuildingStorefrontIcon } from '@heroicons/vue/24/outline'
 }
 
 a {
-  color: var(--text-color);
+  color: inherit;
   text-decoration: none;
   transition: color 0.3s ease;
 }

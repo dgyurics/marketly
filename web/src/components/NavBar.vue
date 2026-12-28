@@ -137,7 +137,7 @@ nav {
   width: 100%;
   z-index: 1000;
   background: var(--surface-background);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--border-color);
 }
 
 /* Main Nav Container */
@@ -311,7 +311,7 @@ nav {
   color: var(--text-color);
   text-decoration: none;
   padding: 20px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--border-color);
   text-transform: none;
   font-size: 0.9rem;
   letter-spacing: 0.05em;

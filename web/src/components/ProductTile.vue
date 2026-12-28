@@ -41,6 +41,7 @@ const imgURL = computed(() => props.product.images.find((img) => img.type === 'h
   aspect-ratio: 1;
   padding: 16px;
   background: var(--image-background);
+  border: 1px solid var(--subtle-border-color);
   border-radius: 10px;
   overflow: hidden;
 }

@@ -12,11 +12,11 @@
   --text-color: #111;
   --muted-text-color: #666;
   --subtle-text-color: #888;
-  --subtle-background: #faf8f2;
-  --image-background: #f5f5f3;
-  --border-color: #e9e6e0;
-  --subtle-border-color: #f0eeea;
-  --highlight-background: #f7f1df;
+  --subtle-background: #f8f8f7;
+  --image-background: #f5f5f4;
+  --border-color: #e6e6e4;
+  --subtle-border-color: #efefed;
+  --highlight-background: #f7f5ef;
   --highlight-border-color: #d9c99f;
   --highlight-text-color: #71582c;
   --highlight-icon-color: #8e7650;
@@ -35,8 +35,8 @@
   --decoration-text-color: #42573c;
   --tile-border: 1px solid var(--border-color);
   --tile-radius: var(--control-radius);
-  --tile-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-  --tile-hover-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  --tile-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --tile-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
   --input-border-color: #d9d5ce;
 
   font-family: 'Open Sans', sans-serif;
@@ -307,10 +307,11 @@ h2 {
 /* Floating Panel Container */
 .floating-panel {
   background: var(--surface-background);
+  border: 1px solid var(--border-color);
   border-radius: var(--panel-radius);
   padding: 30px;
   margin-bottom: 40px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--tile-shadow);
 }
 
 /* Visible keyboard navigation across the storefront. */
