@@ -98,6 +98,7 @@ type StripeConfig struct {
 	Enabled              bool   // whether Stripe payments are offered
 	BaseURL              string // Stripe API base URL, e.g. https://api.stripe.com
 	SecretKey            string // Stripe API secret key, e.g. sk_test_xxxxxxxx
+	PublishableKey       string // Stripe publishable key, e.g. pk_test_xxxxxxxx
 	WebhookSigningSecret string // secret used to verify webhook signatures, e.g. whsec_xxxxxxxx
 	Version              string // pinned Stripe API version, e.g. 2025-04-30.basil
 }
@@ -161,6 +162,8 @@ type AppMetadata struct {
 	ImageTransformOptions ImageTransformOptions `json:"image_transform_options"`
 	Locale                LocaleConfig          `json:"locale"`
 	PaymentOptions        PaymentOptions        `json:"payment_options"`
+	StripePublishableKey  string                `json:"stripe_publishable_key"`
+	TestMode              bool                  `json:"test_mode"`
 }
 
 type LocaleConfig struct {

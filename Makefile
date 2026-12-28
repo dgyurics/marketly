@@ -93,7 +93,7 @@ deploy/prod/private.pem:
 deploy/prod/public.pem: deploy/prod/private.pem
 	openssl rsa -pubout -in deploy/prod/private.pem -out deploy/prod/public.pem
 
-prod:
+prod: setup-prod
 	docker compose -f deploy/prod/docker-compose.yaml up -d --build
 
 # ============================================================================

@@ -36,7 +36,7 @@ Set these in `deploy/local/.env`:
 ```dotenv
 STRIPE_ENABLED=true
 STRIPE_SECRET_KEY=sk_test_...
-VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_PUBLISHABLE_KEY=pk_test_...
 ```
 
 In a second terminal, from the project root:
@@ -45,4 +45,4 @@ In a second terminal, from the project root:
 make stripe-listen
 ```
 
-Keep the listener running. Copy its `whsec_...` value into `STRIPE_WEBHOOK_SIGNING_SECRET` in `deploy/local/.env`, then restart the app so both backend and frontend load the new settings. The listener forwards events to `http://localhost:8000/payment/events`; no Dashboard webhook is needed locally.
+Keep the listener running. Copy its `whsec_...` value into `STRIPE_WEBHOOK_SIGNING_SECRET` in `deploy/local/.env`, then restart the backend. The listener forwards events to `http://localhost:8000/payment/events`; no Dashboard webhook is needed locally.

@@ -2,7 +2,6 @@ package utilities
 
 import (
 	"encoding/hex"
-	"fmt"
 	"log"
 	"log/slog"
 	"os"
@@ -37,7 +36,7 @@ func LoadConfig() types.Config {
 		Payment:           payment,
 		JWT:               loadJWTConfig(),
 		HTTPClientTimeout: loadHTTPClientTimeout(),
-		Image:             loadImageConfig(baseURL),
+		Image:             loadImageConfig(),
 		ImageTransform:    imageTransform,
 		Assistant:         assistant,
 		RateLimit:         loadRateLimit(),
@@ -47,7 +46,9 @@ func LoadConfig() types.Config {
 // loadAppMetadata builds the metadata exposed to clients via GET /config.
 func loadAppMetadata(payment types.PaymentConfig, imageTransform types.ImageTransformConfig, assistant types.AssistantConfig) types.AppMetadata {
 	return types.AppMetadata{
-		Locale: Locale,
+		Locale:               Locale,
+		StripePublishableKey: payment.Stripe.PublishableKey,
+		TestMode:             isFeatureEnabled("TEST_MODE"),
 		AssistantOptions: types.AssistantOptions{
 			Enabled: assistant.Enabled,
 		},
@@ -143,7 +144,7 @@ func loadMachineID() uint8 {
 	return uint8(key)
 }
 
-func loadImageConfig(baseURL string) types.ImageConfig {
+func loadImageConfig() types.ImageConfig {
 	keyHex := mustLookupEnv("IMGPROXY_KEY")
 	key, err := hex.DecodeString(keyHex)
 	if err != nil {
@@ -158,12 +159,10 @@ func loadImageConfig(baseURL string) types.ImageConfig {
 		os.Exit(1)
 	}
 
-	urlImgproxy := fmt.Sprintf("%s/images", baseURL)
-
 	return types.ImageConfig{
 		Key:              key,
 		Salt:             salt,
-		BaseURLImgproxy:  urlImgproxy,
+		BaseURLImgproxy:  "/images",
 		ImageUploadPath:  getEnvOrDefault("IMG_DIR_OVERRIDE", "images"), // need to override when doing local development
 		MaxMegapixels:    mustAtoI("IMGPROXY_MAX_SRC_RESOLUTION"),
 		MaxFileSizeBytes: mustAtoI("IMGPROXY_MAX_SRC_FILE_SIZE"),
@@ -212,6 +211,7 @@ func loadStripeConfig() types.StripeConfig {
 		Enabled:              true,
 		BaseURL:              mustLookupEnv("STRIPE_BASE_URL"),
 		SecretKey:            mustLookupEnv("STRIPE_SECRET_KEY"),
+		PublishableKey:       mustLookupEnv("STRIPE_PUBLISHABLE_KEY"),
 		WebhookSigningSecret: mustLookupEnv("STRIPE_WEBHOOK_SIGNING_SECRET"),
 		Version:              mustLookupEnv("STRIPE_VERSION"),
 	}

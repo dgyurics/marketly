@@ -1,14 +1,14 @@
 import { type Stripe } from '@stripe/stripe-js'
 import { loadStripe } from '@stripe/stripe-js/pure'
 
-import { STRIPE_PUBLISHABLE_KEY } from '@/utilities/env'
+import { getStripePublishableKey } from '@/utilities/config'
 
 let stripePromise: Promise<Stripe | null> | undefined
 
 export function getStripe() {
   if (!stripePromise) {
     loadStripe.setLoadParameters({ advancedFraudSignals: false })
-    stripePromise = loadStripe(STRIPE_PUBLISHABLE_KEY, {
+    stripePromise = loadStripe(getStripePublishableKey(), {
       developerTools: {
         assistant: {
           enabled: false,
