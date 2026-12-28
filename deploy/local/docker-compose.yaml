@@ -48,9 +48,7 @@ services:
       test: ["CMD", "curl", "-f", "http://127.0.0.1/"]
 
   mailpit:
-    build:
-      context: ../../
-      dockerfile: deploy/local/Dockerfile.mailpit
+    image: axllent/mailpit:v1.21
     ports:
       - "8025:8025"
       - "1025:1025"
