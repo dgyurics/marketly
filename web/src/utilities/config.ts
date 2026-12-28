@@ -46,6 +46,20 @@ export function getAssistantOptions(): AssistantOptions {
 }
 
 /**
+ * Get the Stripe publishable key
+ */
+export function getStripePublishableKey(): string {
+  return getAppConfig().stripe_publishable_key
+}
+
+/**
+ * Get whether demo mode is enabled
+ */
+export function getTestMode(): boolean {
+  return getAppConfig().test_mode
+}
+
+/**
  * Get currency for current locale
  */
 export function getCurrency(): string {

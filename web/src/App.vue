@@ -16,10 +16,10 @@ import { useRoute } from 'vue-router'
 import Banner from '@/components/Banner.vue'
 import Footer from '@/components/Footer.vue'
 import NavBar from '@/components/NavBar.vue'
-import { getAppConfig } from '@/utilities/config'
+import { getTestMode } from '@/utilities/config'
 
 const route = useRoute()
-const testMode = getAppConfig().test_mode
+const testMode = getTestMode()
 
 const isNotFound = computed(() => {
   return route.matched.length === 1 && route.matched[0].path === '/:pathMatch(.*)*'
