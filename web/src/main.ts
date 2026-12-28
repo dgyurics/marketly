@@ -10,6 +10,10 @@ import { initializeConfig } from '@/utilities/config'
 
 import './assets/style.css'
 
+// Set to 'dark' to enable the dark theme site-wide.
+const theme: 'light' | 'dark' = 'light'
+document.documentElement.dataset['theme'] = theme
+
 async function initApp() {
   const app = createApp(App)
   const pinia = createPinia()
