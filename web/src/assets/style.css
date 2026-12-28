@@ -10,6 +10,7 @@
   --on-accent-color: #fff;
   --surface-background: #fff;
   --text-color: #111;
+  --display-text-color: #353535;
   --muted-text-color: #666;
   --subtle-text-color: #888;
   --subtle-background: #f8f8f7;
@@ -62,6 +63,7 @@
   --on-accent-color: #fff;
   --surface-background: #202321;
   --text-color: #f1f1ea;
+  --display-text-color: #deded8;
   --muted-text-color: #b4b8b1;
   --subtle-text-color: #92988e;
   --subtle-background: #282a26;

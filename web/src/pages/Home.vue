@@ -126,7 +126,7 @@ onMounted(() => {
   font-weight: 700;
   letter-spacing: -2px;
   line-height: 1.14;
-  color: var(--text-color);
+  color: var(--display-text-color);
 }
 .hero-actions {
   display: flex;
@@ -223,6 +223,7 @@ onMounted(() => {
   margin-bottom: 6px;
 }
 .section-heading h2 {
+  color: var(--display-text-color);
   text-align: left;
   font-size: 26px;
   font-weight: 700;

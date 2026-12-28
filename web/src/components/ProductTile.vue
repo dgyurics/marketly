@@ -58,6 +58,7 @@ const imgURL = computed(() => props.product.images.find((img) => img.type === 'h
   padding: 12px 2px 0;
 }
 .product-title {
+  color: var(--display-text-color);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 0;
