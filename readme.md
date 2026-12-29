@@ -23,6 +23,7 @@ A self-hosted e-commerce framework designed for local businesses and community c
 
 ## Planned Enhancements
 
+* Improve internationalization (i18n) and localization (l10n) support
 * No email required for login & registration
 * Simplify configuration & deployment to the max
 * Product variants (size, color, material, etc.)
