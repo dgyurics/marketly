@@ -1,49 +1,42 @@
 #!/bin/bash
 
-# Local volume restore script
-# - Restores exactly one Docker volume from a selected backup directory
-# Usage: ./deploy/scripts/restore.sh <docker-volume-name> <backup-directory>
+set -eo pipefail
 
-set -euo pipefail
-
-print_info() { echo "[INFO] $1"; }
-print_error() { echo "[ERROR] $1"; }
-
-if [ "$#" -ne 2 ]; then
-    print_error "Usage: $0 <docker-volume-name> <backup-directory>"
+if [ ! -f deploy/prod/docker-compose.yaml ] || [ ! -f go.mod ]; then
+    echo 'Run from project root.' >&2
     exit 1
 fi
 
-VOLUME="$1"
-BACKUP_DIR="$2"
-ARCHIVE_PATH="$BACKUP_DIR/${VOLUME}.tar.gz"
-
-if [ -z "$VOLUME" ]; then
-    print_error "Volume name cannot be empty."
+if [ "$#" -ne 1 ]; then
+    echo 'Usage: ./deploy/scripts/restore.sh <backup-directory>' >&2
     exit 1
 fi
 
-if [ ! -d "$BACKUP_DIR" ]; then
-    print_error "Backup directory not found: '$BACKUP_DIR'"
-    exit 1
-fi
+backup_dir=$1
+for file in database.dump images.tar.gz .env private.pem public.pem; do
+    if [ ! -f "$backup_dir/$file" ]; then
+        echo "Missing backup file: $backup_dir/$file" >&2
+        exit 1
+    fi
+done
 
-if [ ! -f "$ARCHIVE_PATH" ]; then
-    print_error "Backup archive not found: '$ARCHIVE_PATH'"
-    exit 1
-fi
+tar tzf "$backup_dir/images.tar.gz" > /dev/null
+restore_sql=$(mktemp)
+trap 'rm -f "$restore_sql"' EXIT
+docker compose -f deploy/prod/docker-compose.yaml up -d --wait postgres
+docker compose -f deploy/prod/docker-compose.yaml exec -T postgres \
+    pg_restore --no-owner --no-privileges -f - < "$backup_dir/database.dump" > "$restore_sql"
 
-# Ensure volume exists before restore
-docker volume create "$VOLUME" >/dev/null
+docker compose -f deploy/prod/docker-compose.yaml stop api web
 
-print_info "Restoring volume '$VOLUME' from: $ARCHIVE_PATH"
-docker run --rm \
-    -v "$VOLUME":/target \
-    -v "$BACKUP_DIR":/backup:ro \
-    busybox \
-    sh -c "find /target -mindepth 1 -delete && tar xzf '/backup/${VOLUME}.tar.gz' -C /target" || {
-    print_error "Failed to restore volume: $VOLUME"
-    exit 1
-}
+{ echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'; cat "$restore_sql"; } |
+    docker compose -f deploy/prod/docker-compose.yaml exec -T postgres \
+        sh -c 'psql -X -1 -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 
-print_info "Restore complete."
+docker compose -f deploy/prod/docker-compose.yaml run --rm --no-deps -T --entrypoint sh api \
+    -c 'find /images -mindepth 1 -delete && tar xzf - -C /images' < "$backup_dir/images.tar.gz"
+
+cp "$backup_dir/.env" "$backup_dir/private.pem" "$backup_dir/public.pem" deploy/prod/
+docker compose -f deploy/prod/docker-compose.yaml up -d api web
+
+echo 'Restore complete.'
