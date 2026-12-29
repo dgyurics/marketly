@@ -1,6 +1,6 @@
-# Production Deployment
+# Production deployment
 
-Install Docker Compose, Git, Make, and OpenSSL:
+Install Docker with Compose, Git, Make, and OpenSSL. Then run:
 
 ```sh
 git clone https://github.com/dgyurics/marketly.git
@@ -8,29 +8,37 @@ cd marketly
 make prod
 ```
 
-First run creates `deploy/prod/.env` and JWT keys. Back them up with the database and images.
+The first run creates `deploy/prod/.env`, JWT keys, and the application containers.
 
-Log in with `admin@marketly.com` / `admin` and change the password. Existing administrators are unchanged.
+Open `http://localhost:8080` on the server (or use its reachable address), log in with `admin@marketly.com` / `admin`, and change the password. Existing administrators are unchanged.
 
-## HTTPS
+## Update an existing site
 
-Point your domain at the server. Use Caddy or Nginx for HTTPS, proxying to port **8080**. Set `BASE_URL` in `deploy/prod/.env` to your HTTPS address and run `make prod`.
-
-For LAN access, set `BASE_URL` to your LAN address, e.g. `http://192.168.1.10:8080`. Change `MARKETLY_LISTEN` to use a different port.
-
-## Update
+From the project root:
 
 ```sh
 git pull --ff-only
 make prod
 ```
 
-This pulls the latest published application images and restarts changed containers. Database and images persist in Docker volumes. Published images are updated when a release tag is built, so wait for the release build to finish before updating.
+`make prod` pulls the latest published images and recreates containers when needed.
+
+## Back up
+
+From the project root, back up the running database, uploaded images, configuration, and keys:
+
+```sh
+./deploy/scripts/backup.sh
+```
+
+The script saves the backup in the current directory. Changes during the backup may leave the database and images out of sync.
+
+## HTTPS
+
+Point your domain at the server and use Caddy or Nginx for HTTPS, proxying to port **8080**. Set `BASE_URL` in `deploy/prod/.env` to your HTTPS address, then run `make prod`.
+
+For LAN access, use a stable hostname that resolves to the server. Set `BASE_URL` in `deploy/prod/.env` to that address, for example `http://marketly.local:8080`. Set `MARKETLY_LISTEN` to use a different port.
 
 ## Optional services
 
-Edit `deploy/prod/.env`, then run `make prod`:
-
-- **Stripe:** set `STRIPE_ENABLED=true` and the Stripe keys. Set the webhook URL to `BASE_URL/api/payment/events`.
-- **Email:** set `MAIL_ENABLED=true` and your SMTP settings.
-- **Background removal:** set `IMAGE_TRANSFORM_ENABLED=true` and `COMPOSE_PROFILES=rembg`. The first build may take several minutes.
+Setup instructions for Stripe, email, rembg, the AI assistant, and AI images are coming soon.
