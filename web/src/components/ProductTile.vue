@@ -49,32 +49,32 @@ const imgURL = computed(() => props.product.images.find((img) => img.type === 'h
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: transform 0.2s ease;
+  transition: transform 0.35s ease;
 }
 .product-tile:hover .product-image {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 .product-info {
-  padding: 12px 2px 0;
+  padding: 16px 2px 0;
 }
 .product-title {
   color: var(--display-text-color);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .product-price {
-  font-size: 16px;
-  font-weight: 700;
-  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 8px;
 }
 .member-price {
   color: var(--accent-text-color);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 3px;
 }
 .member-price span {

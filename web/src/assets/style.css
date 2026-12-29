@@ -5,6 +5,9 @@
   --page-background: #fff;
   --accent-color: #d9473c;
   --accent-hover-color: #bf3c32;
+  --button-color: #79685e;
+  --button-hover-color: #625248;
+  --button-outline-color: #79685e;
   --accent-text-color: #8e4337;
   --accent-background: #fff2ef;
   --on-accent-color: #fff;
@@ -31,9 +34,6 @@
   --success-border-color: #c3e6cb;
   --control-radius: 8px;
   --panel-radius: 12px;
-  --hero-orbit-background: #ebdda9;
-  --decoration-background: #e0e9db;
-  --decoration-text-color: #42573c;
   --tile-border: 1px solid var(--border-color);
   --tile-radius: var(--control-radius);
   --tile-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -58,6 +58,7 @@
   --page-background: #151716;
   --accent-color: #e65b50;
   --accent-hover-color: #f06c60;
+  --button-outline-color: #d4c2b5;
   --accent-text-color: #ff998f;
   --accent-background: #402522;
   --on-accent-color: #fff;
@@ -82,9 +83,6 @@
   --success-color: #a8d7aa;
   --success-background: #243529;
   --success-border-color: #3d5e44;
-  --hero-orbit-background: #423a27;
-  --decoration-background: #2d382b;
-  --decoration-text-color: #c1d4b8;
   --tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   --tile-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   --input-border-color: #484a43;
@@ -125,7 +123,7 @@ a:hover {
 button {
   flex: 1;
   padding: 14px 20px;
-  background: var(--accent-color);
+  background: var(--button-color);
   color: var(--on-accent-color);
   font-weight: 600;
   border: none;
@@ -171,16 +169,16 @@ button {
 
 .btn-outline {
   background: var(--surface-background);
-  border: 1px solid var(--accent-color);
-  color: var(--accent-color);
+  border: 1px solid var(--button-outline-color);
+  color: var(--button-outline-color);
 }
 
 button:hover:not(:disabled) {
-  background: var(--accent-hover-color);
+  background: var(--button-hover-color);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: var(--accent-hover-color);
+  background: var(--button-hover-color);
   color: var(--on-accent-color);
 }
 
@@ -381,7 +379,7 @@ h2 {
 .checkout-link-button {
   display: inline-block;
   margin-top: 24px;
-  background: var(--accent-color);
+  background: var(--button-color);
   color: var(--on-accent-color);
   padding: 14px 20px;
   font-size: 14px;
@@ -389,7 +387,7 @@ h2 {
   border-radius: var(--control-radius);
 }
 .checkout-link-button:hover {
-  background: var(--accent-hover-color);
+  background: var(--button-hover-color);
   color: var(--on-accent-color);
 }
 .checkout-page .error {

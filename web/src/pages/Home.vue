@@ -4,24 +4,14 @@
       <div class="hero">
         <div class="hero-inner">
           <p class="hero-eyebrow">A little discovery. A great find.</p>
-          <h1 class="hero-title">Your next favorite<br />is waiting here.</h1>
+          <h1 class="hero-title">Your next favorite<br />is here</h1>
           <div class="hero-actions">
             <router-link class="hero-btn" to="/new"
               >Discover what's new <ArrowRightIcon
             /></router-link>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="hero-orbit"></div>
-          <div class="find-card find-card--back">
-            <SparklesIcon />
-            <span>Unexpected finds.<br />Everyday favorites.</span>
-          </div>
-          <div class="find-card find-card--front">
-            <ShoppingBagIcon />
-            <span>Good things,<br /><strong>closer to home.</strong></span>
-          </div>
-        </div>
+        <div class="hero-art" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -42,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRightIcon, ShoppingBagIcon, SparklesIcon } from '@heroicons/vue/24/outline'
+import { ArrowRightIcon } from '@heroicons/vue/24/outline'
 import { ref, onMounted } from 'vue'
 
 import IntersectionTrigger from '@/components/IntersectionTrigger.vue'
@@ -99,20 +89,16 @@ onMounted(() => {
   padding-top: 28px;
 }
 .hero {
-  display: flex;
-  align-items: center;
-  min-height: 370px;
-  padding: 48px 56px;
-  background: var(--highlight-background);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 320px;
+  background: #eae5dd;
+  border-radius: var(--panel-radius);
   overflow: hidden;
-  position: relative;
 }
 .hero-inner {
-  position: relative;
-  z-index: 1;
-  flex: 1;
+  align-self: center;
+  padding: 40px 64px;
 }
 .hero-eyebrow,
 .section-eyebrow {
@@ -121,79 +107,42 @@ onMounted(() => {
   color: var(--accent-text-color);
   margin-bottom: 14px;
 }
+.hero-eyebrow {
+  color: #75665b;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .hero-title {
-  font-size: clamp(32px, 4vw, 50px);
-  font-weight: 700;
-  letter-spacing: -2px;
-  line-height: 1.14;
-  color: var(--display-text-color);
+  font-size: clamp(30px, 3.5vw, 44px);
+  font-weight: 300;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  color: #514a45;
 }
 .hero-actions {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 26px;
+  margin-top: 30px;
 }
 .hero-btn {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  background: var(--accent-color);
-  color: var(--on-accent-color);
+  background: #79685e;
+  color: #fff;
   border-radius: var(--control-radius);
   padding: 13px 20px;
   font-size: 14px;
   font-weight: 600;
+  transition: background-color 0.2s ease;
 }
 .hero-btn:hover {
-  background: var(--accent-hover-color);
+  background: #625248;
+  color: #fff;
 }
 .hero-art {
-  position: relative;
-  width: 340px;
-  height: 280px;
-  margin-left: 24px;
-}
-.hero-orbit {
-  position: absolute;
-  width: 290px;
-  height: 290px;
-  border-radius: 50%;
-  background: var(--hero-orbit-background);
-  top: 0;
-  left: 20px;
-}
-.find-card {
-  position: absolute;
-  width: 180px;
-  height: 210px;
-  border-radius: var(--panel-radius);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-  font-size: 14px;
-}
-.find-card svg {
-  width: 64px;
-  height: 64px;
-  stroke-width: 1.2;
-}
-.find-card--back {
-  background: var(--decoration-background);
-  color: var(--decoration-text-color);
-  left: 0;
-  top: 16px;
-  transform: rotate(-12deg);
-}
-.find-card--front {
-  background: var(--surface-background);
-  color: var(--accent-text-color);
-  right: 0;
-  top: 60px;
-  transform: rotate(10deg);
+  min-height: 100%;
+  background: url('@/assets/home-hero-digital.jpg') center center / cover no-repeat;
 }
 .section-heading > a {
   display: inline-flex;
@@ -207,15 +156,15 @@ onMounted(() => {
   height: 17px;
 }
 .products {
-  padding-top: 24px;
-  padding-bottom: 56px;
+  padding-top: 40px;
+  padding-bottom: 64px;
 }
 .section-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 .section-eyebrow {
   color: var(--muted-text-color);
@@ -225,9 +174,9 @@ onMounted(() => {
 .section-heading h2 {
   color: var(--display-text-color);
   text-align: left;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.7px;
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.4px;
   margin: 0;
 }
 .section-heading > a {
@@ -237,16 +186,11 @@ onMounted(() => {
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 20px;
+  gap: 36px 24px;
 }
 @media (max-width: 900px) {
-  .hero {
-    padding: 36px;
-  }
-  .hero-art {
-    width: 260px;
-    transform: scale(0.85);
-    margin-left: 0;
+  .hero-inner {
+    padding: 40px;
   }
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -262,20 +206,17 @@ onMounted(() => {
     padding-top: 16px;
   }
   .hero {
-    padding: 30px 24px;
+    grid-template-columns: 1fr;
     min-height: auto;
   }
-  .hero-title {
-    letter-spacing: -1px;
+  .hero-inner {
+    padding: 36px 24px;
   }
   .hero-art {
-    display: none;
-  }
-  .hero-actions {
-    gap: 16px;
+    min-height: 220px;
   }
   .products {
-    padding-top: 14px;
+    padding-top: 28px;
   }
   .section-heading h2 {
     font-size: 21px;

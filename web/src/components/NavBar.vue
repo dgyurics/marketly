@@ -162,7 +162,7 @@ nav {
   text-transform: none;
   font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   color: var(--text-color);
 }
 
@@ -195,7 +195,7 @@ nav {
   text-transform: none;
   white-space: nowrap;
   font-size: 0.85rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
 }
 
 .nav-links a {
