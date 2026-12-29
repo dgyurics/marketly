@@ -279,6 +279,10 @@ nav {
   padding: 0;
 }
 
+.mobile-menu-btn:hover:not(:disabled) {
+  background: transparent;
+}
+
 /* Mobile Menu Overlay */
 .mobile-menu {
   position: fixed;

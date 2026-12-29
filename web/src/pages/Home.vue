@@ -15,7 +15,7 @@
       </div>
     </section>
 
-    <section class="products" aria-labelledby="featured-heading">
+    <section class="products">
       <div class="section-heading">
         <div>
           <p class="section-eyebrow">Some inspiration for your day…</p>
