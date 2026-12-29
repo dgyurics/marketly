@@ -91,6 +91,19 @@ var LocaleData = map[string]types.LocaleConfig{
 		MinorUnits:        2,
 		Language:          "sv-SE",
 	},
+	"HU": {
+		CountryCode:       "HU",
+		Country:           "Hungary",
+		PostalCodeLabel:   "Postal Code",
+		PostalCodePattern: PostalCodePatterns["HU"],
+		StateLabel:        "County",
+		StateRequired:     false,
+		StateCodes:        nil,
+		Line2Label:        "Apartment, etc.",
+		Currency:          "HUF",
+		MinorUnits:        2,
+		Language:          "hu-HU",
+	},
 	// TODO additional countries; candidate ISO 3166-1 alpha-2 codes are
 	// enumerated in PostalCodePatterns below.
 }
