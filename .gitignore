@@ -16,6 +16,7 @@ node_modules
 # Generated files
 private.pem*
 public.pem*
+/marketly-backup-*/
 
 # Site images
 **/images/
