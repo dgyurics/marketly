@@ -78,6 +78,19 @@ var LocaleData = map[string]types.LocaleConfig{
 		MinorUnits:        0,
 		Language:          "ja-JP", // another option is "en-JP"
 	},
+	"SE": {
+		CountryCode:       "SE",
+		Country:           "Sweden",
+		PostalCodeLabel:   "Postal Code",
+		PostalCodePattern: PostalCodePatterns["SE"],
+		StateLabel:        "County",
+		StateRequired:     false,
+		StateCodes:        nil,
+		Line2Label:        "Apartment, etc.",
+		Currency:          "SEK",
+		MinorUnits:        2,
+		Language:          "sv-SE",
+	},
 	// TODO additional countries; candidate ISO 3166-1 alpha-2 codes are
 	// enumerated in PostalCodePatterns below.
 }
