@@ -50,7 +50,16 @@ func main() {
 		slog.Error("Failed to run migrations", "error", err)
 		os.Exit(1)
 	}
+
+	// Verify store country in database matches the configured country code
+	if err := db.CheckStoreCountry(dbPool, utilities.Locale.CountryCode); err != nil {
+		slog.Error("Failed to check store country", "error", err)
+		os.Exit(1)
+	}
+
 	services := initializeServices(dbPool, config)
+
+	// Create initial administrator if none exists
 	if err := createInitialAdmin(ctx, services.User); err != nil {
 		slog.Error("Failed to create initial administrator", "error", err)
 		os.Exit(1)

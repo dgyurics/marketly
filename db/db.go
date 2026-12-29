@@ -81,6 +81,24 @@ func RunMigrations(db *sql.DB) error {
 	return nil
 }
 
+// CheckStoreCountry records the initial country and rejects later changes.
+func CheckStoreCountry(db *sql.DB, country string) error {
+	_, err := db.Exec(`INSERT INTO store_settings (id, country) VALUES (TRUE, $1) ON CONFLICT (id) DO NOTHING`, country)
+	if err != nil {
+		return fmt.Errorf("failed to save store country: %w", err)
+	}
+
+	var match bool
+	err = db.QueryRow(`SELECT TRUE FROM store_settings WHERE country = $1`, country).Scan(&match)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("configured country %s does not match stored country", country)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to read store country: %w", err)
+	}
+	return nil
+}
+
 func createMigrationsTable(db *sql.DB) error {
 	query := `
 		CREATE TABLE IF NOT EXISTS schema_migrations (
