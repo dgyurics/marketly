@@ -33,6 +33,16 @@ From the project root, back up the running database, uploaded images, configurat
 
 The script saves the backup in the current directory. Changes during the backup may leave the database and images out of sync.
 
+## Restore
+
+From the project root, restore a backup from this installation:
+
+```sh
+./deploy/scripts/restore.sh marketly-backup-YYYYMMDD-HHMMSS
+```
+
+This replaces the current database, uploaded images, configuration, and keys. The app is stopped during the restore. The running PostgreSQL service must use the same database and credentials as the backup. If the restore fails, the app remains stopped; resolve the error and rerun it.
+
 ## HTTPS
 
 Point your domain at the server and use Caddy or Nginx for HTTPS, proxying to port **8080**. Set `BASE_URL` in `deploy/prod/.env` to your HTTPS address, then run `make prod`.

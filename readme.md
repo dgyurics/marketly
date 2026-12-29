@@ -26,6 +26,10 @@ A self-hosted e-commerce framework designed for local businesses and community c
 * No email required for login & registration
 * Simplify configuration & deployment to the max
 * Product variants (size, color, material, etc.)
+* Discount codes (amounts, expiration, usage limits)
+* Digital products (downloadable files)
+* Returns (requests and tracking)
+* Sales and traffic analytics (revenue, visitors)
 * Geographic access control via Nginx and GeoIP2
 * Product full-text search
 * Append-only ledger for auditable order and payment history
