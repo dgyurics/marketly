@@ -27,6 +27,28 @@ export function getCurrencyCode(): string {
 }
 
 /**
+ * Get currency symbol for the aplication's configured locale
+ * @returns The currency symbol (e.g., '$')
+ */
+export function getCurrencySymbol(): string {
+  const locale = getLocale()
+  return new Intl.NumberFormat(locale.language, {
+    style: 'currency',
+    currency: locale.currency,
+  })
+    .formatToParts(0)
+    .find((part) => part.type === 'currency')!.value
+}
+
+/**
+ * Get the step size for currency calculations based on minor units
+ * @returns The step size for currency calculations (e.g., 0.01 for USD)
+ */
+export function getCurrencyStep(): number {
+  return 1 / 10 ** getCurrencyConfig().minorUnits
+}
+
+/**
  * Cache for NumberFormat instances to avoid recreating them
  */
 const formatters = new Map<string, Intl.NumberFormat>()

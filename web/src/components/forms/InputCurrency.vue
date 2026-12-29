@@ -6,12 +6,12 @@
       >{{ label }}</label
     >
     <div class="price-input-wrapper">
-      <span class="price-symbol">$</span>
+      <span class="price-symbol">{{ currencySymbol }}</span>
       <input
         :id="id"
         v-model.number="value"
         type="number"
-        step="0.01"
+        :step="step"
         min="0"
         :required="required || false"
       />
@@ -22,7 +22,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { toMajorUnits, toMinorUnits } from '@/utilities/currency'
+import {
+  getCurrencyStep,
+  getCurrencySymbol,
+  toMajorUnits,
+  toMinorUnits,
+} from '@/utilities/currency'
+
+const currencySymbol = getCurrencySymbol()
+const step = getCurrencyStep()
 
 const props = defineProps<{
   modelValue: number | null
