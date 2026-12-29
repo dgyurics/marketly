@@ -20,15 +20,17 @@ const DEFAULT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
 
 /**
  * Get currency code for the application's configured locale
- * @returns The currency code (e.g., 'USD')
+ * @returns The currency code
+ * @example getCurrencyCode() // 'USD'
  */
 export function getCurrencyCode(): string {
   return getCurrencyConfig().code
 }
 
 /**
- * Get currency symbol for the aplication's configured locale
- * @returns The currency symbol (e.g., '$')
+ * Get the currency symbol for the application's configured locale
+ * @returns The currency symbol
+ * @example getCurrencySymbol() // '$' for USD in en-US
  */
 export function getCurrencySymbol(): string {
   const locale = getLocale()
@@ -41,8 +43,9 @@ export function getCurrencySymbol(): string {
 }
 
 /**
- * Get the step size for currency calculations based on minor units
- * @returns The step size for currency calculations (e.g., 0.01 for USD)
+ * Get the input step size based on the currency's minor units
+ * @returns The step size in major units
+ * @example getCurrencyStep() // 0.01 for USD
  */
 export function getCurrencyStep(): number {
   return 1 / 10 ** getCurrencyConfig().minorUnits
@@ -55,9 +58,10 @@ const formatters = new Map<string, Intl.NumberFormat>()
 
 /**
  * Get or create a cached NumberFormat instance
- * @param locale - The locale code (e.g., 'en-US')
+ * @param locale - The locale code
  * @param options - Intl.NumberFormat options
  * @returns A cached Intl.NumberFormat instance
+ * @example getFormatter('en-US', { style: 'currency', currency: 'USD' })
  */
 function getFormatter(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
   const key = `${locale}-${JSON.stringify(options)}`
@@ -72,11 +76,13 @@ function getFormatter(locale: string, options: Intl.NumberFormatOptions): Intl.N
 // unit / unitDisplay: product specifications (weight: "2.5 kg", dimensions: "15 cm")
 
 /**
- * Convert minor units (cents) to major units (dollars) and format as currency
- * @param amount - Amount in minor units (e.g., cents)
+ * Convert minor units to major units and format as currency
+ * @param amount - Amount in minor units
  * @param options - Intl.NumberFormat options to customize formatting
- * @param locale - Locale code (e.g., 'en-US'); defaults to app locale if not provided
- * @returns Formatted currency string (e.g., "$1,234.56")
+ * @param locale - Locale code; defaults to the app locale
+ * @returns Formatted currency string
+ * @example formatCurrency(123456) // '$1,234.56' for USD in en-US
+ * @example formatCurrency(123456, {}, 'en-US') // '$1,234.56' for USD
  */
 export function formatCurrency(
   amount: number,
@@ -97,9 +103,10 @@ export function formatCurrency(
 }
 
 /**
- * Same as formatPrice, but with special handling for zero amounts
- * @param amount - Amount in minor units (e.g., cents)
- * @returns "free" if amount is zero, otherwise formatted price (e.g., "$1,234.56")
+ * Format a price, displaying zero as "free" and omitting zero fractional digits
+ * @param amount - Amount in minor units
+ * @returns "free" if amount is zero, otherwise the formatted price
+ * @example displayPrice(123456) // '$1,234.56' for USD in en-US
  */
 export function displayPrice(amount: number): string {
   if (amount === 0) return 'free'
@@ -118,8 +125,9 @@ export function displayPrice(amount: number): string {
 
 /**
  * Simple currency formatting with symbol (most common use case)
- * @param amount - Amount in minor units (e.g., cents)
- * @returns Formatted price with currency symbol (e.g., "$1,234.56")
+ * @param amount - Amount in minor units
+ * @returns Formatted price with currency symbol
+ * @example formatPrice(123456) // '$1,234.56' for USD in en-US
  */
 export function formatPrice(amount: number): string {
   return formatCurrency(amount)
@@ -127,26 +135,29 @@ export function formatPrice(amount: number): string {
 
 /**
  * Format currency without symbol
- * @param amount - Amount in minor units (e.g., cents)
- * @returns Formatted amount without currency symbol (e.g., "1,234.56")
+ * @param amount - Amount in minor units
+ * @returns Formatted amount without currency symbol
+ * @example formatAmount(123456) // '1,234.56' for USD in en-US
  */
 export function formatAmount(amount: number): string {
   return formatCurrency(amount, { style: 'decimal' })
 }
 
 /**
- * Convert major units (dollars) to minor units (cents)
- * @param amount - Amount in major units (e.g., dollars)
- * @returns Amount in minor units (e.g., cents)
+ * Convert major units to minor units
+ * @param amount - Amount in major units
+ * @returns Amount in minor units
+ * @example toMinorUnits(3) // 300 for USD
  */
 export function toMinorUnits(amount: number): number {
   return Math.round(amount * Math.pow(10, getCurrencyConfig().minorUnits))
 }
 
 /**
- * Convert minor units (cents) to major units (dollars)
- * @param amount - Amount in minor units (e.g., cents)
- * @returns Amount in major units (e.g., dollars)
+ * Convert minor units to major units
+ * @param amount - Amount in minor units
+ * @returns Amount in major units
+ * @example toMajorUnits(300) // 3 for USD
  */
 export function toMajorUnits(amount: number): number {
   return amount / Math.pow(10, getCurrencyConfig().minorUnits)

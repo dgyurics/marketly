@@ -13,6 +13,7 @@ export function getRefreshToken(): string | null {
 /**
  * Stores the refresh token in local storage.
  * @param {string} token - The refresh token to store.
+ * @example storeRefreshToken('refresh-token')
  */
 export function storeRefreshToken(token: string): void {
   localStorage.setItem('token', token)
@@ -26,7 +27,9 @@ export function removeRefreshToken(): void {
 }
 
 /**
- * Decodes a JWT token into a User object.
+ * Decodes a JWT token into a JwtUser object.
+ * @param {string} token - The JWT to decode.
+ * @returns {JwtUser} The decoded token payload.
  * @throws {Error} If the token is invalid or malformed.
  */
 export function decodeJWT(token: string): JwtUser {
@@ -38,12 +41,20 @@ export function decodeJWT(token: string): JwtUser {
  * @param {JwtUser} jwt - The decoded JWT token.
  * @param {number} [buffer=60] - Optional buffer in seconds to check before expiration.
  * @returns {boolean} True if the token is expired, false otherwise.
+ * @example isTokenExpired(jwt, 120) // Checks whether the token expires within 120 seconds
  */
 export function isTokenExpired(jwt: JwtUser, buffer: number = 60): boolean {
   const now = Math.floor(Date.now() / 1000)
   return jwt.exp - now < buffer
 }
 
+/**
+ * Checks whether a password meets the length requirements.
+ * @param {string} password - The password to validate.
+ * @returns {boolean} True if the password is between 3 and 50 characters long.
+ * @example isValidPassword('abc') // true
+ * @example isValidPassword('ab') // false
+ */
 export function isValidPassword(password: string): boolean {
   return password.length >= 3 && password.length <= 50
 }

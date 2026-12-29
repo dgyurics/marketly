@@ -26,6 +26,7 @@ export function getAppConfig(): AppConfig {
  * Get cached locale data (synchronous)
  * @returns The locale data
  * @throws Error if locale not initialized
+ * @example getLocale().country_code // 'US' for a US store
  */
 export function getLocale(): Locale {
   return getAppConfig().locale
@@ -61,6 +62,7 @@ export function getTestMode(): boolean {
 
 /**
  * Get currency for current locale
+ * @example getCurrency() // 'USD' for a US store
  */
 export function getCurrency(): string {
   return getLocale().currency
@@ -68,6 +70,7 @@ export function getCurrency(): string {
 
 /**
  * Get minor units for current locale
+ * @example getMinorUnits() // 2 for USD
  */
 export function getMinorUnits(): number {
   return getLocale().minor_units
@@ -75,6 +78,9 @@ export function getMinorUnits(): number {
 
 /**
  * Validate postal code using locale pattern
+ * @param postalCode - Postal code to validate
+ * @returns Whether the postal code matches the configured pattern
+ * @example validatePostalCode('90210') // true for a US store
  */
 export function validatePostalCode(postalCode: string): boolean {
   const locale = getLocale()
