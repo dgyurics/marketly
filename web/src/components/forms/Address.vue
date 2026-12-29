@@ -48,7 +48,8 @@
           title="Invalid format"
           required
           :model-value="modelValue.postal_code ?? ''"
-          @update:model-value="(val) => updateField('postal_code', val)"
+          @update:model-value="(val) => updateField('postal_code', val.toUpperCase())"
+          @input="uppercasePostalCode"
         />
       </div>
     </div>
@@ -67,6 +68,11 @@ const states = Object.entries(locale.state_codes || []).map(([k, v]) => ({ value
 
 const props = defineProps<{ modelValue: Address }>()
 const emit = defineEmits<{ 'update:modelValue': [value: Address] }>()
+
+function uppercasePostalCode(event: Event) {
+  const input = event.target as HTMLInputElement
+  input.value = input.value.toUpperCase()
+}
 
 function updateField<K extends keyof Address>(field: K, value: Address[K]) {
   emit('update:modelValue', { ...props.modelValue, [field]: value })
