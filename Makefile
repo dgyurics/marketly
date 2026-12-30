@@ -63,8 +63,8 @@ deploy/local/public.pem: deploy/local/private.pem
 dev: dev-dependencies
 	@echo "Starting development environment..."
 	@echo "App: http://localhost"
-	# Run both servers together; each stays running until stopped.
-	$(MAKE) --jobs=2 dev-backend dev-frontend
+	# Run both servers and the optional Stripe listener together until stopped.
+	$(MAKE) --jobs=3 dev-backend dev-frontend stripe-listen
 
 dev-dependencies:
 	@echo "Starting database and dependencies..."

@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"os/exec"
+	"strings"
 
 	"github.com/dgyurics/marketly/utilities"
 )
@@ -35,6 +36,11 @@ func main() {
 }
 
 func startStripeListener() {
+	stripeEnabled := os.Getenv("STRIPE_ENABLED")
+	if !strings.EqualFold(stripeEnabled, "true") {
+		return
+	}
+
 	secretKey := os.Getenv("STRIPE_SECRET_KEY")
 	if secretKey == "" {
 		log.Fatal("Error: STRIPE_SECRET_KEY is not set in the .env file")
