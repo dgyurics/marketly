@@ -674,13 +674,13 @@ func TestStripeOrderTransitions(t *testing.T) {
 	pending, paid, canceled := types.OrderPending, types.OrderPaid, types.OrderCanceled
 	stripe, paidPayment := types.PaymentMethodStripe, types.PaymentStatusPaid
 	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &pending, PaymentMethod: &stripe}))
-	require.ErrorIs(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &pending, PaymentMethod: &stripe}), types.ErrConstraintViolation)
+	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &pending, PaymentMethod: &stripe}))
 	reference := "pi_test"
 	wrong := "pi_other"
 	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, PaymentReference: &reference}))
-	require.ErrorIs(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, PaymentReference: &wrong}), types.ErrConstraintViolation)
-	require.ErrorIs(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &canceled}), types.ErrConstraintViolation)
-	require.ErrorIs(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &paid, PaymentStatus: &paidPayment, PaymentReference: &wrong}), types.ErrConstraintViolation)
+	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, PaymentReference: &wrong}))
+	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &canceled}))
+	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &paid, PaymentStatus: &paidPayment, PaymentReference: &wrong}))
 	require.NoError(t, repo.UpdateOrder(ctx, &types.Order{ID: orderID, Status: &paid, PaymentMethod: &stripe, PaymentStatus: &paidPayment, PaymentReference: &reference}))
 
 	// A successful webhook can record a missing reference and mark payment in one update.

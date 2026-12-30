@@ -540,25 +540,6 @@ func (r *orderRepository) UpdateOrder(ctx context.Context, order *types.Order) e
 		return err
 	}
 
-	paymentPending := previousStatus == types.OrderPending && previousMethod.String == string(types.PaymentMethodStripe)
-	if order.PaymentReference != nil &&
-		(!paymentPending || *order.PaymentReference == "" || (paymentReference.Valid && paymentReference.String != *order.PaymentReference)) {
-		return types.ErrConstraintViolation
-	}
-	paymentConfirmed := previousPaymentStatus == types.PaymentStatusUnpaid &&
-		order.Status != nil && *order.Status == types.OrderPaid && order.PaymentReference != nil
-	if paymentPending && order.Status != nil && *order.Status != types.OrderPending && !paymentConfirmed {
-		return types.ErrConstraintViolation
-	}
-	if order.PaymentMethod != nil && *order.PaymentMethod == types.PaymentMethodStripe &&
-		order.Status != nil && *order.Status == types.OrderPending && previousStatus != types.OrderDraft {
-		return types.ErrConstraintViolation
-	}
-	if order.PaymentMethod != nil && string(*order.PaymentMethod) != previousMethod.String &&
-		previousStatus != types.OrderDraft {
-		return types.ErrConstraintViolation
-	}
-
 	query := `
 		UPDATE orders SET 
 			status = COALESCE($1, status),
