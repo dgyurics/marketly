@@ -1,78 +1,51 @@
 <template>
-  <div class="offer-container">
-    <h2>Offers</h2>
-    <DataTable :columns="columns" :data="formattedOffers" :on-row-click="handleRowClick" />
-  </div>
+  <DataGrid
+    title="Offers"
+    :columns="columns"
+    :rows="formattedOffers"
+    base-path="/admin/offers"
+    :loading="isLoading"
+    :error="error"
+  />
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 
-import DataTable from '@/components/DataTable.vue'
-import { getOffers, updateOffer } from '@/services/api'
-import type { Offer, OfferStatus } from '@/types'
+import DataGrid from '@/components/DataGrid.vue'
+import { getOffers } from '@/services/api'
+import type { Offer } from '@/types'
 import { displayPrice } from '@/utilities/currency'
 import { formatShortDate } from '@/utilities/date'
 
-const router = useRouter()
 const offers = ref<Offer[]>([])
-
-const columns = ['id', 'product_id', 'user_id', 'amount', 'status', 'created_at']
-
-const statusOptions: OfferStatus[] = ['pending', 'accepted', 'rejected', 'canceled', 'completed']
-
+const isLoading = ref(true)
+const error = ref('')
+const columns = [
+  { key: 'id', label: 'Offer ID', primary: true },
+  { key: 'product_id', label: 'Product ID', mobile: false },
+  { key: 'user_id', label: 'User ID', mobile: false },
+  { key: 'amount', label: 'Amount', numeric: true, emphasis: true },
+  { key: 'status', label: 'Status', status: true },
+  { key: 'created_at', label: 'Created' },
+]
 const formattedOffers = computed(() =>
-  offers.value.map((pi) => ({
-    id: pi.id,
-    product_id: pi.product.id,
-    user_id: pi.user_id,
-    amount: displayPrice(pi.amount),
-    status: pi.status,
-    created_at: formatShortDate(new Date(pi.created_at)),
-    _statusDropdown: createStatusDropdown(pi),
-    _original: pi,
+  offers.value.map((offer) => ({
+    id: offer.id,
+    product_id: offer.product.id,
+    user_id: offer.user_id,
+    amount: displayPrice(offer.amount),
+    status: offer.status,
+    created_at: formatShortDate(new Date(offer.created_at)),
   }))
 )
-
-const createStatusDropdown = (pi: Offer) => {
-  return {
-    currentStatus: pi.status,
-    options: statusOptions,
-    onChange: async (newStatus: OfferStatus) => {
-      try {
-        await updateOffer(pi.id, newStatus)
-        pi.status = newStatus
-      } catch (error) {
-        console.error('Error updating offer:', error)
-      }
-    },
-  }
-}
-
-const handleRowClick = (row: { [key: string]: unknown }) => {
-  const pi = row['_original'] as Offer
-  router.push(`/admin/offers/${pi.id}`)
-}
-
-const fetchOffers = async () => {
+onMounted(async () => {
   try {
-    const data = await getOffers()
-    offers.value = data
+    offers.value = await getOffers()
   } catch {
-    // Handle error silently
+    error.value = 'Unable to load offers.'
+  } finally {
+    isLoading.value = false
   }
-}
-
-onMounted(() => {
-  fetchOffers()
 })
 </script>
-
-<style scoped>
-.offer-container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px;
-}
-</style>

@@ -1,7 +1,12 @@
 <template>
-  <div class="user-container">
-    <h2>Users</h2>
-
+  <DataGrid
+    title="Users"
+    :columns="columns"
+    :rows="formattedUsers"
+    base-path="/admin/users"
+    :loading="isLoading"
+    :error="loadError"
+  >
     <!-- Create User Form -->
     <div class="new-user-form">
       <form @submit.prevent="handleCreateUser">
@@ -15,27 +20,24 @@
       </form>
       <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     </div>
-
-    <DataTable :columns="columns" :data="formattedUsers" :on-row-click="handleRowClick" />
-  </div>
+  </DataGrid>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 
-import DataTable from '@/components/DataTable.vue'
+import DataGrid from '@/components/DataGrid.vue'
 import { InputText, InputSelect } from '@/components/forms'
 import { getUsers, createUser } from '@/services/api'
 import type { UserRecord } from '@/types'
 import { formatDate } from '@/utilities/date'
 
-const router = useRouter()
-
 const users = ref<UserRecord[]>([])
 const newUserEmail = ref('')
 const newUserRole = ref('')
 const errorMessage = ref('')
+const isLoading = ref(true)
+const loadError = ref('')
 
 const roleOptions = [
   { value: 'admin', label: 'Admin' },
@@ -45,7 +47,13 @@ const roleOptions = [
   { value: 'member', label: 'Member' },
 ]
 
-const columns = ['id', 'email', 'role', 'created', 'updated']
+const columns = [
+  { key: 'id', label: 'User ID', primary: true },
+  { key: 'email', label: 'Email' },
+  { key: 'role', label: 'Role' },
+  { key: 'created', label: 'Created' },
+  { key: 'updated', label: 'Updated', mobile: false },
+]
 
 const formattedUsers = computed(() =>
   users.value.map((user) => ({
@@ -56,10 +64,6 @@ const formattedUsers = computed(() =>
     updated: formatDate(new Date(user.updated_at)),
   }))
 )
-
-const handleRowClick = (row: { [key: string]: unknown }) => {
-  router.push(`/admin/users/${row['id']}`)
-}
 
 const handleCreateUser = async () => {
   errorMessage.value = ''
@@ -88,10 +92,13 @@ const handleCreateUser = async () => {
 
 const fetchUsers = async () => {
   try {
+    loadError.value = ''
     const data = await getUsers()
     users.value = data
   } catch {
-    // Handle error silently
+    loadError.value = 'Unable to load users.'
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -101,13 +108,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.user-container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px;
-  text-align: center;
-}
-
 .new-user-form {
   margin-bottom: 30px;
 }
@@ -141,11 +141,6 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .user-container {
-    width: calc(100% - 20px);
-    padding: 10px;
-  }
-
   .form-row {
     flex-direction: column;
     gap: 15px;
