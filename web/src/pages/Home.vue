@@ -213,6 +213,7 @@ onMounted(() => {
     padding: 36px 24px;
   }
   .hero-art {
+    order: -1;
     min-height: 220px;
   }
   .products {

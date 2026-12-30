@@ -101,6 +101,8 @@ function handleInitError(error: unknown) {
   if (status === 400) {
     checkoutStore.shippingError = 'Invalid shipping address'
     router.push('/checkout/shipping')
+  } else {
+    checkoutStore.paymentError = 'Something went wrong'
   }
 }
 </script>
