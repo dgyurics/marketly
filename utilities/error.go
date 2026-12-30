@@ -9,7 +9,11 @@ import (
 // RespondWithError logs the error and responds with a generic error message
 // Exposing the actual error to the client can be a security risk
 func RespondWithError(w http.ResponseWriter, r *http.Request, code int, message string) {
-	slog.InfoContext(r.Context(), "request_error",
+	level := slog.LevelInfo
+	if code >= 500 {
+		level = slog.LevelError
+	}
+	slog.Log(r.Context(), level, "request_error",
 		"status_code", code,
 		"message", message,
 		"method", r.Method,
